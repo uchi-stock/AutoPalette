@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GRADES } from "./data";
-import { EMPTY_CONDITIONS, searchGrades } from "./filter";
+import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades } from "./filter";
 
 describe("searchGrades", () => {
   it("条件なしなら全グレードを新車価格の安い順で返す", () => {
@@ -26,5 +26,24 @@ describe("searchGrades", () => {
 
   it("該当なしなら空配列", () => {
     expect(searchGrades(GRADES, { ...EMPTY_CONDITIONS, maxNewPrice: 10 })).toEqual([]);
+  });
+
+  it("発売年（以降）で絞り込める", () => {
+    const r = searchGrades(GRADES, { ...EMPTY_CONDITIONS, minReleaseYear: 2022 });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((g) => Number(g.release.slice(0, 4)) >= 2022)).toBe(true);
+  });
+
+  it("プリセットを適用すると条件が入り、該当の車だけが残る", () => {
+    const camp = PRESETS.find((p) => p.label === "家族でキャンプ")!;
+    const c = applyPreset(EMPTY_CONDITIONS, camp);
+    const r = searchGrades(GRADES, c);
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((g) => g.seats >= 5 && g.cargo >= 450)).toBe(true);
+  });
+
+  it("理由は指定した条件の分だけ返す", () => {
+    expect(reasons(GRADES[0], EMPTY_CONDITIONS)).toEqual([]);
+    expect(reasons(GRADES[0], { ...EMPTY_CONDITIONS, minSeats: 5, maxAccel: 11 })).toHaveLength(2);
   });
 });
