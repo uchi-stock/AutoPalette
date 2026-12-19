@@ -71,3 +71,22 @@ export function reasons(g: Grade, c: Conditions): string[] {
   if (c.bodies.length > 0) r.push(g.body);
   return r;
 }
+
+export interface Check {
+  label: string;
+  ok: boolean;
+}
+
+// 指定した条件ごとに、その車が満たしているかを返す（満たさないものも含む）
+export function evaluate(g: Grade, c: Conditions): Check[] {
+  const r: Check[] = [];
+  if (c.minSeats !== null) r.push({ label: `定員${c.minSeats}名以上`, ok: g.seats >= c.minSeats });
+  if (c.minCargo !== null) r.push({ label: `荷室${c.minCargo}L以上`, ok: g.cargo >= c.minCargo });
+  if (c.maxLength !== null) r.push({ label: `全長${c.maxLength}mm以下`, ok: g.length <= c.maxLength });
+  if (c.maxWidth !== null) r.push({ label: `全幅${c.maxWidth}mm以下`, ok: g.width <= c.maxWidth });
+  if (c.maxAccel !== null) r.push({ label: `0-100km/h ${c.maxAccel}秒以下`, ok: g.accel <= c.maxAccel });
+  if (c.maxNewPrice !== null) r.push({ label: `新車${c.maxNewPrice}万円以下`, ok: g.newPrice <= c.maxNewPrice });
+  if (c.minReleaseYear !== null) r.push({ label: `発売${c.minReleaseYear}年以降`, ok: Number(g.release.slice(0, 4)) >= c.minReleaseYear });
+  if (c.bodies.length > 0) r.push({ label: `ボディ${c.bodies.join("/")}`, ok: c.bodies.includes(g.body) });
+  return r;
+}
