@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
-import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades, type Conditions } from "./filter";
+import { priceDiffFromPeers, pricePerTenThousandKm } from "./compare";
+import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions } from "./filter";
 import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
 import { matchGrades } from "./matcher";
 import { daysListed, loadListings, normalizeListing, saveListings, setStatus, updatePrice, type Listing } from "./listings";
@@ -45,8 +46,7 @@ function GradeCard({ g, why }: { g: Grade; why: string[] }) {
   );
 }
 
-function SearchTab() {
-  const [c, setC] = useState<Conditions>(EMPTY_CONDITIONS);
+function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }) {
   const results = searchGrades(GRADES, c);
   const toggleBody = (b: Grade["body"]) =>
     setC({ ...c, bodies: c.bodies.includes(b) ? c.bodies.filter((x) => x !== b) : [...c.bodies, b] });
@@ -283,11 +283,25 @@ function ImportTab(props: { listings: Listing[]; setListings: (l: Listing[]) => 
   );
 }
 
-function CompareTab({ listings }: { listings: Listing[] }) {
+function CompareTab({ listings, conditions }: { listings: Listing[]; conditions: Conditions }) {
   const [picked, setPicked] = useState<string[]>([]);
   const chosen = listings.filter((l) => picked.includes(l.id));
   const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
   const rows: [string, (l: Listing, g: Grade) => string][] = [
+    ["希望条件との合致", (_, g) => {
+      const checks = evaluate(g, conditions);
+      if (checks.length === 0) return "条件未設定";
+      const ng = checks.filter((c) => !c.ok).map((c) => c.label);
+      return `${checks.length - ng.length}/${checks.length}${ng.length > 0 ? `（不足: ${ng.join("、")}）` : ""}`;
+    }],
+    ["同車種の登録平均との差", (l) => {
+      const d = priceDiffFromPeers(l, listings);
+      return d === null ? "比較相手なし" : `${d > 0 ? "+" : ""}${d}万円`;
+    }],
+    ["1万kmあたり価格", (l) => {
+      const v = pricePerTenThousandKm(l);
+      return v === null ? "-" : `${v}万円`;
+    }],
     ["支払総額", (l) => `${l.price}万円`],
     ["年式", (l) => `${l.year}年`],
     ["走行距離", (l) => `${l.mileage.toLocaleString()}km`],
@@ -314,7 +328,7 @@ function CompareTab({ listings }: { listings: Listing[] }) {
   if (listings.length === 0) return <p className="note">先に「登録」タブで中古車を登録してください。</p>;
   return (
     <section>
-      <p className="note">比較したい車両を選んでください（複数可）。</p>
+      <p className="note">比較したい車両を選んでください（複数可）。「探す」で入れた条件との合致も表示します。</p>
       <ul className="list">
         {listings.map((l) => (
           <li key={l.id}>
@@ -357,6 +371,7 @@ function CompareTab({ listings }: { listings: Listing[] }) {
 
 export function App() {
   const [tab, setTab] = useState<Tab>("search");
+  const [conditions, setConditions] = useState<Conditions>(EMPTY_CONDITIONS);
   const [listings, setListings] = useState<Listing[]>(loadListings);
   useEffect(() => saveListings(listings), [listings]);
   const tabs: [Tab, string][] = [
@@ -376,9 +391,9 @@ export function App() {
           </button>
         ))}
       </nav>
-      {tab === "search" && <SearchTab />}
+      {tab === "search" && <SearchTab c={conditions} setC={setConditions} />}
       {tab === "register" && <RegisterTab listings={listings} setListings={setListings} />}
-      {tab === "compare" && <CompareTab listings={listings} />}
+      {tab === "compare" && <CompareTab listings={listings} conditions={conditions} />}
       {tab === "import" && <ImportTab listings={listings} setListings={setListings} />}
     </main>
   );
