@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
-import { EMPTY_CONDITIONS, searchGrades, type Conditions } from "./filter";
+import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades, type Conditions } from "./filter";
 import { loadListings, saveListings, type Listing } from "./listings";
 
 type Tab = "search" | "register" | "compare";
@@ -25,10 +25,11 @@ function NumField(props: { label: string; unit: string; value: number | null; on
   );
 }
 
-function GradeCard({ g }: { g: Grade }) {
+function GradeCard({ g, why }: { g: Grade; why: string[] }) {
   return (
     <li className="card">
       <strong>{gradeLabel(g)}</strong>
+      {why.length > 0 && <div className="why">合致: {why.join(" / ")}</div>}
       <div className="specs">
         {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo}L
         <br />
@@ -47,6 +48,17 @@ function SearchTab() {
     setC({ ...c, bodies: c.bodies.includes(b) ? c.bodies.filter((x) => x !== b) : [...c.bodies, b] });
   return (
     <section>
+      <p className="note">用途を選ぶと条件が入ります（重ねて選べます）。</p>
+      <div className="chips">
+        {PRESETS.map((p) => (
+          <button key={p.label} className="chip" title={p.hint} onClick={() => setC(applyPreset(c, p))}>
+            {p.label}
+          </button>
+        ))}
+        <button className="chip" onClick={() => setC(EMPTY_CONDITIONS)}>
+          条件をクリア
+        </button>
+      </div>
       <div className="grid">
         <NumField label="乗車定員（以上）" unit="名" value={c.minSeats} onChange={(v) => setC({ ...c, minSeats: v })} />
         <NumField label="荷室容量（以上）" unit="L" value={c.minCargo} onChange={(v) => setC({ ...c, minCargo: v })} />
@@ -54,6 +66,7 @@ function SearchTab() {
         <NumField label="全幅（以下）" unit="mm" value={c.maxWidth} onChange={(v) => setC({ ...c, maxWidth: v })} />
         <NumField label="0-100km/h（以下）" unit="秒" value={c.maxAccel} onChange={(v) => setC({ ...c, maxAccel: v })} />
         <NumField label="新車価格（以下）" unit="万円" value={c.maxNewPrice} onChange={(v) => setC({ ...c, maxNewPrice: v })} />
+        <NumField label="発売年（以降）" unit="年" value={c.minReleaseYear} onChange={(v) => setC({ ...c, minReleaseYear: v })} />
       </div>
       <div className="chips">
         {BODIES.map((b) => (
@@ -66,7 +79,7 @@ function SearchTab() {
       <p className="count">{results.length}件が条件に合います（全{GRADES.length}グレード）</p>
       <ul className="list">
         {results.map((g) => (
-          <GradeCard key={g.id} g={g} />
+          <GradeCard key={g.id} g={g} why={reasons(g, c)} />
         ))}
       </ul>
     </section>

@@ -26,3 +26,5 @@ input, select { font: inherit; font-size: 16px; padding: 8px; width: 100%; borde
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.85rem; background: #fff; }
 th, td { border: 1px solid #e1e5ec; padding: 6px; text-align: left; white-space: nowrap; }
+.why { font-size: 0.8rem; color: #1a7f37; margin: 2px 0; }
+button.chip { cursor: pointer; }
