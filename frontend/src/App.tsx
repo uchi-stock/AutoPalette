@@ -34,7 +34,7 @@ function GradeCard({ g }: { g: Grade }) {
         <br />
         {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel}秒・{g.kmpl}km/L
         <br />
-        新車 約{g.newPrice}万円
+        新車 約{g.newPrice}万円・発売 {g.release}
       </div>
     </li>
   );
@@ -151,6 +151,7 @@ function CompareTab({ listings }: { listings: Listing[] }) {
     ["燃費(WLTC)", (_, g) => `${g.kmpl}km/L`],
     ["駆動", (_, g) => g.drive],
     ["新車価格", (_, g) => `約${g.newPrice}万円`],
+    ["発売日", (_, g) => g.release],
   ];
   if (listings.length === 0) return <p className="note">先に「登録」タブで中古車を登録してください。</p>;
   return (
