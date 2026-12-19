@@ -3,6 +3,7 @@ import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
 import { priceDiffFromPeers, pricePerTenThousandKm } from "./compare";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions } from "./filter";
 import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
+import { badgeColor, badgeInitial, iconUrl } from "./makerIcons";
 import { matchGrades } from "./matcher";
 import { daysListed, loadListings, normalizeListing, saveListings, setStatus, updatePrice, type Listing } from "./listings";
 
@@ -28,10 +29,24 @@ function NumField(props: { label: string; unit: string; value: number | null; on
   );
 }
 
+function MakerIcon({ name }: { name: string }) {
+  const [failed, setFailed] = useState(false);
+  const url = iconUrl(name, import.meta.env.BASE_URL);
+  if (url && !failed) return <img className="micon" src={url} alt={name} onError={() => setFailed(true)} />;
+  return (
+    <span className="micon badge" style={{ background: badgeColor(name) }} role="img" aria-label={name}>
+      {badgeInitial(name)}
+    </span>
+  );
+}
+
 function GradeCard({ g, why }: { g: Grade; why: string[] }) {
   return (
     <li className="card">
-      <strong>{gradeLabel(g)}</strong>
+      <strong>
+        <MakerIcon name={g.maker} />
+        {gradeLabel(g)}
+      </strong>
       {why.length > 0 && <div className="why">合致: {why.join(" / ")}</div>}
       <div className="specs">
         {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo}L
@@ -209,7 +224,10 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
       <ul className="list">
         {props.listings.map((l) => (
           <li key={l.id} className="card">
-            <strong>{gradeLabel(gradeById(l.gradeId))}</strong>
+            <strong>
+              <MakerIcon name={gradeById(l.gradeId).maker} />
+              {gradeLabel(gradeById(l.gradeId))}
+            </strong>
             <div className="specs">
               {l.year}年式・{l.mileage.toLocaleString()}km・{l.price}万円・{l.status}
               {l.sourceText && (
@@ -348,7 +366,10 @@ function CompareTab({ listings, conditions }: { listings: Listing[]; conditions:
               <tr>
                 <th></th>
                 {chosen.map((l) => (
-                  <th key={l.id}>{gradeById(l.gradeId).model}</th>
+                  <th key={l.id}>
+                    <MakerIcon name={gradeById(l.gradeId).maker} />
+                    {gradeById(l.gradeId).model}
+                  </th>
                 ))}
               </tr>
             </thead>
