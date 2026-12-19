@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades, type Conditions } from "./filter";
+import { matchGrades } from "./matcher";
 import { loadListings, normalizeListing, saveListings, type Listing, type ListingStatus } from "./listings";
 
 type Tab = "search" | "register" | "compare";
@@ -91,6 +92,11 @@ function SearchTab() {
 function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) => void }) {
   const [url, setUrl] = useState("");
   const [gradeId, setGradeId] = useState(GRADES[0].id);
+  const [sourceText, setSourceText] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const candidates = matchGrades(sourceText);
+  const effectiveId = chosen ?? candidates[0]?.grade.id ?? gradeId;
+  const effectiveConfidence = chosen ? (candidates.find((m) => m.grade.id === chosen)?.confidence ?? 1) : (candidates[0]?.confidence ?? 1);
   const [price, setPrice] = useState<number | null>(null);
   const [mileage, setMileage] = useState<number | null>(null);
   const [year, setYear] = useState<number | null>(null);
@@ -102,9 +108,11 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
   const ready = price !== null && mileage !== null && year !== null;
   const add = () => {
     if (!ready) return;
-    const item = normalizeListing({ id: String(Date.now()), url: url.trim(), gradeId, price, mileage, year, repaired, warranty, inspection, location: location.trim(), listedAt });
+    const item = normalizeListing({ id: String(Date.now()), url: url.trim(), gradeId: effectiveId, sourceText: sourceText.trim(), matchConfidence: effectiveConfidence, price, mileage, year, repaired, warranty, inspection, location: location.trim(), listedAt });
     props.setListings([...props.listings, item]);
     setUrl("");
+    setSourceText("");
+    setChosen(null);
   };
   return (
     <section>
@@ -114,8 +122,27 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="掲載URL" />
       </label>
       <label className="field">
-        <span>グレード</span>
-        <select value={gradeId} onChange={(e) => setGradeId(e.target.value)} aria-label="グレード">
+        <span>掲載の車名・グレード表記（自動で候補を出します）</span>
+        <input value={sourceText} onChange={(e) => { setSourceText(e.target.value); setChosen(null); }} placeholder="例: トヨタ ハリアー Z 2.0" aria-label="掲載の表記" />
+      </label>
+      {candidates.length > 0 && (
+        <ul className="list">
+          {candidates.map((m) => (
+            <li key={m.grade.id}>
+              <label className="card pick">
+                <input type="radio" name="cand" checked={effectiveId === m.grade.id} onChange={() => setChosen(m.grade.id)} />
+                <span>
+                  {gradeLabel(m.grade)}（確信度{Math.round(m.confidence * 100)}%）
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      {sourceText.trim() !== "" && candidates.length === 0 && <p className="note">候補が見つかりません。下のリストから選んでください。</p>}
+      <label className="field">
+        <span>グレード（候補がない場合はここから選ぶ）</span>
+        <select value={effectiveId} onChange={(e) => { setGradeId(e.target.value); setChosen(e.target.value); }} aria-label="グレード">
           {GRADES.map((g) => (
             <option key={g.id} value={g.id}>
               {gradeLabel(g)}
@@ -162,6 +189,12 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
             <strong>{gradeLabel(gradeById(l.gradeId))}</strong>
             <div className="specs">
               {l.year}年式・{l.mileage.toLocaleString()}km・{l.price}万円・{l.status}
+              {l.sourceText && (
+                <>
+                  <br />
+                  元の表記「{l.sourceText}」・紐付け確信度{Math.round(l.matchConfidence * 100)}%
+                </>
+              )}
               <br />
               {l.repaired ? "修復歴あり" : "修復歴なし"}・{l.warranty ? "保証あり" : "保証なし"}
               {l.inspection && `・車検${l.inspection}`}

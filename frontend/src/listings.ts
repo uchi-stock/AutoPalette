@@ -16,6 +16,8 @@ export interface Listing {
   collectedAt: string; // 取得日時（ISO）
   checkedAt: string; // 最終確認日時（ISO）
   status: ListingStatus;
+  sourceText: string; // 掲載の元の表記（紐付けの元データ）
+  matchConfidence: number; // 紐付けの確信度 0〜1（手で選んだ場合は1）
 }
 
 const KEY = "autopalette.listings";
@@ -36,6 +38,8 @@ export function normalizeListing(raw: Partial<Listing> & Pick<Listing, "id" | "g
     collectedAt: now,
     checkedAt: now,
     status: "掲載中",
+    sourceText: "",
+    matchConfidence: 1,
     ...raw,
   };
 }
