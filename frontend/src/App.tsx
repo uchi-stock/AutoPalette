@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades, type Conditions } from "./filter";
-import { loadListings, saveListings, type Listing } from "./listings";
+import { loadListings, normalizeListing, saveListings, type Listing, type ListingStatus } from "./listings";
 
 type Tab = "search" | "register" | "compare";
 
@@ -94,10 +94,15 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
   const [price, setPrice] = useState<number | null>(null);
   const [mileage, setMileage] = useState<number | null>(null);
   const [year, setYear] = useState<number | null>(null);
+  const [repaired, setRepaired] = useState(false);
+  const [warranty, setWarranty] = useState(false);
+  const [inspection, setInspection] = useState("");
+  const [location, setLocation] = useState("");
+  const [listedAt, setListedAt] = useState("");
   const ready = price !== null && mileage !== null && year !== null;
   const add = () => {
     if (!ready) return;
-    const item: Listing = { id: String(Date.now()), url: url.trim(), gradeId, price, mileage, year };
+    const item = normalizeListing({ id: String(Date.now()), url: url.trim(), gradeId, price, mileage, year, repaired, warranty, inspection, location: location.trim(), listedAt });
     props.setListings([...props.listings, item]);
     setUrl("");
   };
@@ -123,6 +128,30 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
         <NumField label="走行距離" unit="km" value={mileage} onChange={setMileage} />
         <NumField label="初度登録年" unit="年" value={year} onChange={setYear} />
       </div>
+      <div className="grid">
+        <label className="field">
+          <span>車検有効期限</span>
+          <input type="month" value={inspection} onChange={(e) => setInspection(e.target.value)} aria-label="車検有効期限" />
+        </label>
+        <label className="field">
+          <span>掲載日</span>
+          <input type="date" value={listedAt} onChange={(e) => setListedAt(e.target.value)} aria-label="掲載日" />
+        </label>
+      </div>
+      <label className="field">
+        <span>販売店所在地</span>
+        <input value={location} onChange={(e) => setLocation(e.target.value)} aria-label="販売店所在地" />
+      </label>
+      <div className="chips">
+        <label className={repaired ? "chip on" : "chip"}>
+          <input type="checkbox" checked={repaired} onChange={(e) => setRepaired(e.target.checked)} />
+          修復歴あり
+        </label>
+        <label className={warranty ? "chip on" : "chip"}>
+          <input type="checkbox" checked={warranty} onChange={(e) => setWarranty(e.target.checked)} />
+          保証あり
+        </label>
+      </div>
       <button className="primary" disabled={!ready} onClick={add}>
         登録する
       </button>
@@ -132,7 +161,11 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
           <li key={l.id} className="card">
             <strong>{gradeLabel(gradeById(l.gradeId))}</strong>
             <div className="specs">
-              {l.year}年式・{l.mileage.toLocaleString()}km・{l.price}万円
+              {l.year}年式・{l.mileage.toLocaleString()}km・{l.price}万円・{l.status}
+              <br />
+              {l.repaired ? "修復歴あり" : "修復歴なし"}・{l.warranty ? "保証あり" : "保証なし"}
+              {l.inspection && `・車検${l.inspection}`}
+              {l.location && `・${l.location}`}
               {l.url && (
                 <>
                   <br />
@@ -142,6 +175,14 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
                 </>
               )}
             </div>
+            <button
+              onClick={() => {
+                const next: ListingStatus = l.status === "掲載中" ? "掲載終了" : "掲載中";
+                props.setListings(props.listings.map((x) => (x.id === l.id ? { ...x, status: next, checkedAt: new Date().toISOString() } : x)));
+              }}
+            >
+              {l.status === "掲載中" ? "掲載終了にする" : "掲載中に戻す"}
+            </button>{" "}
             <button onClick={() => props.setListings(props.listings.filter((x) => x.id !== l.id))}>削除</button>
           </li>
         ))}
@@ -158,6 +199,11 @@ function CompareTab({ listings }: { listings: Listing[] }) {
     ["支払総額", (l) => `${l.price}万円`],
     ["年式", (l) => `${l.year}年`],
     ["走行距離", (l) => `${l.mileage.toLocaleString()}km`],
+    ["修復歴", (l) => (l.repaired ? "あり" : "なし")],
+    ["車検", (l) => l.inspection || "未入力"],
+    ["保証", (l) => (l.warranty ? "あり" : "なし")],
+    ["販売店所在地", (l) => l.location || "未入力"],
+    ["状態", (l) => l.status],
     ["ボディ", (_, g) => g.body],
     ["定員", (_, g) => `${g.seats}名`],
     ["荷室", (_, g) => `${g.cargo}L`],
