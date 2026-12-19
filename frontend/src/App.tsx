@@ -1,0 +1,224 @@
+import { useEffect, useState } from "react";
+import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
+import { EMPTY_CONDITIONS, searchGrades, type Conditions } from "./filter";
+import { loadListings, saveListings, type Listing } from "./listings";
+
+type Tab = "search" | "register" | "compare";
+
+const num = (v: string): number | null => (v.trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
+const gradeById = (id: string): Grade => GRADES.find((g) => g.id === id) ?? GRADES[0];
+
+function NumField(props: { label: string; unit: string; value: number | null; onChange: (v: number | null) => void }) {
+  return (
+    <label className="field">
+      <span>{props.label}</span>
+      <span className="row">
+        <input
+          inputMode="decimal"
+          value={props.value ?? ""}
+          onChange={(e) => props.onChange(num(e.target.value))}
+          aria-label={props.label}
+        />
+        <small>{props.unit}</small>
+      </span>
+    </label>
+  );
+}
+
+function GradeCard({ g }: { g: Grade }) {
+  return (
+    <li className="card">
+      <strong>{gradeLabel(g)}</strong>
+      <div className="specs">
+        {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo}L
+        <br />
+        {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel}秒・{g.kmpl}km/L
+        <br />
+        新車 約{g.newPrice}万円
+      </div>
+    </li>
+  );
+}
+
+function SearchTab() {
+  const [c, setC] = useState<Conditions>(EMPTY_CONDITIONS);
+  const results = searchGrades(GRADES, c);
+  const toggleBody = (b: Grade["body"]) =>
+    setC({ ...c, bodies: c.bodies.includes(b) ? c.bodies.filter((x) => x !== b) : [...c.bodies, b] });
+  return (
+    <section>
+      <div className="grid">
+        <NumField label="乗車定員（以上）" unit="名" value={c.minSeats} onChange={(v) => setC({ ...c, minSeats: v })} />
+        <NumField label="荷室容量（以上）" unit="L" value={c.minCargo} onChange={(v) => setC({ ...c, minCargo: v })} />
+        <NumField label="全長（以下）" unit="mm" value={c.maxLength} onChange={(v) => setC({ ...c, maxLength: v })} />
+        <NumField label="全幅（以下）" unit="mm" value={c.maxWidth} onChange={(v) => setC({ ...c, maxWidth: v })} />
+        <NumField label="0-100km/h（以下）" unit="秒" value={c.maxAccel} onChange={(v) => setC({ ...c, maxAccel: v })} />
+        <NumField label="新車価格（以下）" unit="万円" value={c.maxNewPrice} onChange={(v) => setC({ ...c, maxNewPrice: v })} />
+      </div>
+      <div className="chips">
+        {BODIES.map((b) => (
+          <label key={b} className={c.bodies.includes(b) ? "chip on" : "chip"}>
+            <input type="checkbox" checked={c.bodies.includes(b)} onChange={() => toggleBody(b)} />
+            {b}
+          </label>
+        ))}
+      </div>
+      <p className="count">{results.length}件が条件に合います（全{GRADES.length}グレード）</p>
+      <ul className="list">
+        {results.map((g) => (
+          <GradeCard key={g.id} g={g} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) => void }) {
+  const [url, setUrl] = useState("");
+  const [gradeId, setGradeId] = useState(GRADES[0].id);
+  const [price, setPrice] = useState<number | null>(null);
+  const [mileage, setMileage] = useState<number | null>(null);
+  const [year, setYear] = useState<number | null>(null);
+  const ready = price !== null && mileage !== null && year !== null;
+  const add = () => {
+    if (!ready) return;
+    const item: Listing = { id: String(Date.now()), url: url.trim(), gradeId, price, mileage, year };
+    props.setListings([...props.listings, item]);
+    setUrl("");
+  };
+  return (
+    <section>
+      <p className="note">気になる中古車の情報を入力して登録します（MVPではURLの自動解析はせず手入力です）。</p>
+      <label className="field">
+        <span>掲載URL（任意）</span>
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="掲載URL" />
+      </label>
+      <label className="field">
+        <span>グレード</span>
+        <select value={gradeId} onChange={(e) => setGradeId(e.target.value)} aria-label="グレード">
+          {GRADES.map((g) => (
+            <option key={g.id} value={g.id}>
+              {gradeLabel(g)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid">
+        <NumField label="支払総額" unit="万円" value={price} onChange={setPrice} />
+        <NumField label="走行距離" unit="km" value={mileage} onChange={setMileage} />
+        <NumField label="初度登録年" unit="年" value={year} onChange={setYear} />
+      </div>
+      <button className="primary" disabled={!ready} onClick={add}>
+        登録する
+      </button>
+      <h2>登録済み（{props.listings.length}台）</h2>
+      <ul className="list">
+        {props.listings.map((l) => (
+          <li key={l.id} className="card">
+            <strong>{gradeLabel(gradeById(l.gradeId))}</strong>
+            <div className="specs">
+              {l.year}年式・{l.mileage.toLocaleString()}km・{l.price}万円
+              {l.url && (
+                <>
+                  <br />
+                  <a href={l.url} target="_blank" rel="noreferrer">
+                    掲載ページ
+                  </a>
+                </>
+              )}
+            </div>
+            <button onClick={() => props.setListings(props.listings.filter((x) => x.id !== l.id))}>削除</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CompareTab({ listings }: { listings: Listing[] }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const chosen = listings.filter((l) => picked.includes(l.id));
+  const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const rows: [string, (l: Listing, g: Grade) => string][] = [
+    ["支払総額", (l) => `${l.price}万円`],
+    ["年式", (l) => `${l.year}年`],
+    ["走行距離", (l) => `${l.mileage.toLocaleString()}km`],
+    ["ボディ", (_, g) => g.body],
+    ["定員", (_, g) => `${g.seats}名`],
+    ["荷室", (_, g) => `${g.cargo}L`],
+    ["全長×全幅", (_, g) => `${g.length}×${g.width}`],
+    ["0-100km/h", (_, g) => `${g.accel}秒`],
+    ["燃費(WLTC)", (_, g) => `${g.kmpl}km/L`],
+    ["駆動", (_, g) => g.drive],
+    ["新車価格", (_, g) => `約${g.newPrice}万円`],
+  ];
+  if (listings.length === 0) return <p className="note">先に「登録」タブで中古車を登録してください。</p>;
+  return (
+    <section>
+      <p className="note">比較したい車両を選んでください（複数可）。</p>
+      <ul className="list">
+        {listings.map((l) => (
+          <li key={l.id}>
+            <label className="card pick">
+              <input type="checkbox" checked={picked.includes(l.id)} onChange={() => toggle(l.id)} />
+              <span>
+                {gradeLabel(gradeById(l.gradeId))}（{l.price}万円）
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {chosen.length >= 2 && (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                {chosen.map((l) => (
+                  <th key={l.id}>{gradeById(l.gradeId).model}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([name, f]) => (
+                <tr key={name}>
+                  <th>{name}</th>
+                  {chosen.map((l) => (
+                    <td key={l.id}>{f(l, gradeById(l.gradeId))}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function App() {
+  const [tab, setTab] = useState<Tab>("search");
+  const [listings, setListings] = useState<Listing[]>(loadListings);
+  useEffect(() => saveListings(listings), [listings]);
+  const tabs: [Tab, string][] = [
+    ["search", "探す"],
+    ["register", "登録"],
+    ["compare", "比較"],
+  ];
+  return (
+    <main>
+      <h1>AutoPalette</h1>
+      <p className="note">車両データはサンプル（概算値）です。動作確認用のMVPです。</p>
+      <nav>
+        {tabs.map(([k, label]) => (
+          <button key={k} className={tab === k ? "tab on" : "tab"} onClick={() => setTab(k)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      {tab === "search" && <SearchTab />}
+      {tab === "register" && <RegisterTab listings={listings} setListings={setListings} />}
+      {tab === "compare" && <CompareTab listings={listings} />}
+    </main>
+  );
+}
