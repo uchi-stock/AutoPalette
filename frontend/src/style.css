@@ -28,3 +28,6 @@ table { border-collapse: collapse; width: 100%; font-size: 0.85rem; background: 
 th, td { border: 1px solid #e1e5ec; padding: 6px; text-align: left; white-space: nowrap; }
 .why { font-size: 0.8rem; color: #1a7f37; margin: 2px 0; }
 button.chip { cursor: pointer; }
+textarea { width: 100%; font: inherit; font-size: 16px; padding: 8px; border: 1px solid #c3c9d4; border-radius: 8px; margin: 8px 0; }
+.err { color: #b42318; }
+nav { flex-wrap: wrap; }

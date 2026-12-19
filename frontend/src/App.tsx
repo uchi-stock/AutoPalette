@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades, type Conditions } from "./filter";
+import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
 import { matchGrades } from "./matcher";
 import { daysListed, loadListings, normalizeListing, saveListings, setStatus, updatePrice, type Listing } from "./listings";
 
-type Tab = "search" | "register" | "compare";
+type Tab = "search" | "register" | "compare" | "import";
 
 const num = (v: string): number | null => (v.trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
 const gradeById = (id: string): Grade => GRADES.find((g) => g.id === id) ?? GRADES[0];
@@ -251,6 +252,37 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
   );
 }
 
+function ImportTab(props: { listings: Listing[]; setListings: (l: Listing[]) => void }) {
+  const [text, setText] = useState("");
+  const [msg, setMsg] = useState<{ ok: number; errors: string[] } | null>(null);
+  const run = () => {
+    const r = importListings(text);
+    if (r.listings.length > 0) props.setListings([...props.listings, ...r.listings]);
+    setMsg({ ok: r.listings.length, errors: r.errors });
+    if (r.errors.length === 0) setText("");
+  };
+  return (
+    <section>
+      <p className="note">販売店の在庫CSVを貼り付けるか、ファイルを選びます。1行目は見出しです。</p>
+      <p className="note">見出し: {CSV_HEADERS.join("、")}（表記・価格・走行距離・年式は必須）</p>
+      <input type="file" accept=".csv,text/csv" aria-label="CSVファイル" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={CSV_SAMPLE} aria-label="CSV" />
+      <button className="primary" disabled={text.trim() === ""} onClick={run}>
+        取り込む
+      </button>{" "}
+      <button onClick={() => setText(CSV_SAMPLE)}>サンプルを入れる</button>
+      {msg && (
+        <div className="note">
+          <p>{msg.ok}件を取り込みました。</p>
+          {msg.errors.map((e) => (
+            <p key={e} className="err">{e}</p>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function CompareTab({ listings }: { listings: Listing[] }) {
   const [picked, setPicked] = useState<string[]>([]);
   const chosen = listings.filter((l) => picked.includes(l.id));
@@ -331,6 +363,7 @@ export function App() {
     ["search", "探す"],
     ["register", "登録"],
     ["compare", "比較"],
+    ["import", "CSV取込"],
   ];
   return (
     <main>
@@ -346,6 +379,7 @@ export function App() {
       {tab === "search" && <SearchTab />}
       {tab === "register" && <RegisterTab listings={listings} setListings={setListings} />}
       {tab === "compare" && <CompareTab listings={listings} />}
+      {tab === "import" && <ImportTab listings={listings} setListings={setListings} />}
     </main>
   );
 }
