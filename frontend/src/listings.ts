@@ -18,6 +18,13 @@ export interface Listing {
   status: ListingStatus;
   sourceText: string; // 掲載の元の表記（紐付けの元データ）
   matchConfidence: number; // 紐付けの確信度 0〜1（手で選んだ場合は1）
+  priceHistory: PricePoint[]; // 価格履歴（在庫とは別に保持し、掲載終了後も残す）
+  endedAt: string; // 掲載終了の日時（ISO）。掲載中は空
+}
+
+export interface PricePoint {
+  price: number;
+  at: string; // ISO
 }
 
 const KEY = "autopalette.listings";
@@ -25,7 +32,7 @@ const KEY = "autopalette.listings";
 // 古い形式（項目が少ない）で保存されたデータにも、既定値を補って読めるようにする
 export function normalizeListing(raw: Partial<Listing> & Pick<Listing, "id" | "gradeId">): Listing {
   const now = new Date().toISOString();
-  return {
+  const base: Listing = {
     url: "",
     price: 0,
     mileage: 0,
@@ -40,8 +47,30 @@ export function normalizeListing(raw: Partial<Listing> & Pick<Listing, "id" | "g
     status: "掲載中",
     sourceText: "",
     matchConfidence: 1,
+    priceHistory: [],
+    endedAt: "",
     ...raw,
   };
+  // 履歴が空の古いデータには、現在の価格を最初の履歴として入れる
+  return base.priceHistory.length > 0 || base.price === 0 ? base : { ...base, priceHistory: [{ price: base.price, at: base.collectedAt }] };
+}
+
+// 価格を更新する。価格が変わったときだけ履歴へ追加する
+export function updatePrice(l: Listing, price: number, now: string): Listing {
+  if (price === l.price) return { ...l, checkedAt: now };
+  return { ...l, price, checkedAt: now, priceHistory: [...l.priceHistory, { price, at: now }] };
+}
+
+// 掲載状態を切り替える。掲載終了にした日時を残し、掲載中へ戻すと消す
+export function setStatus(l: Listing, status: ListingStatus, now: string): Listing {
+  return { ...l, status, checkedAt: now, endedAt: status === "掲載終了" ? now : "" };
+}
+
+// 掲載から（終了していれば終了までの）日数
+export function daysListed(l: Listing, now: string): number {
+  const start = Date.parse(l.listedAt || l.collectedAt);
+  const end = Date.parse(l.status === "掲載終了" && l.endedAt ? l.endedAt : now);
+  return Math.max(0, Math.floor((end - start) / 86400000));
 }
 
 export function loadListings(): Listing[] {
