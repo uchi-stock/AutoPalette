@@ -21,5 +21,19 @@ jobs:
       self_ref: v2.220.0
       # backendを持たないため、packages形式（frontendのみ）で実行する
       packages: '[{"dir":"frontend","build":true}]'
-      # 自動マージ後、GITHUB_TOKENのマージではon: pushが動かないため、配信を明示的に起動する
-      post_merge_workflows: deploy.yml
+
+  # GITHUB_TOKENによる自動マージではon: pushが動かない。呼び出し先のmerge jobの権限も限られるため、
+  # CI（自動マージを含む）の成功後に、こちらのjobで配信を明示的に起動する
+  dispatch-deploy:
+    name: "配信の起動"
+    needs: ci
+    if: github.event_name == 'pull_request' && needs.ci.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: deploy.ymlをmainで起動する
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run deploy.yml --ref main --repo "$REPO"
