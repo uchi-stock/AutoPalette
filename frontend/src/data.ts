@@ -19,7 +19,39 @@ export interface Grade {
   kmpl: number; // WLTC燃費 km/L（概算）
   newPrice: number; // 新車価格 万円（概算）
   release: string; // 発売日（年-月、世代の発売時期・概算）
+  fuel: Fuel; // 燃料・動力
+  power: number; // 最高出力 ps（概算）
+  weight: number; // 車両重量 kg（概算）
+  wheelbase: number; // ホイールベース mm（概算）
+  clearance: number; // 最低地上高 mm（概算）
 }
+
+export type Fuel = "ガソリン" | "ハイブリッド" | "ディーゼル" | "EV";
+
+// 追加の諸元（rowsと同じ並び。概算のサンプル値）[燃料, 最高出力ps, 車両重量kg, ホイールベースmm, 最低地上高mm]
+type Extra = [Fuel, number, number, number, number];
+const extras: Extra[] = [
+  ["ガソリン", 171, 1580, 2690, 195],
+  ["ガソリン", 171, 1650, 2690, 200],
+  ["ガソリン", 190, 1640, 2700, 210],
+  ["ハイブリッド", 145, 1650, 2670, 220],
+  ["ガソリン", 147, 1500, 2705, 205],
+  ["ハイブリッド", 131, 1380, 2610, 185],
+  ["ガソリン", 120, 1120, 2560, 170],
+  ["ガソリン", 177, 1550, 2670, 145],
+  ["ガソリン", 185, 1700, 2745, 213],
+  ["ハイブリッド", 98, 1380, 2640, 130],
+  ["ガソリン", 150, 1750, 2890, 155],
+  ["ハイブリッド", 136, 1800, 2870, 150],
+  ["ガソリン", 170, 1650, 2850, 165],
+  ["ガソリン", 118, 1330, 2740, 140],
+  ["ディーゼル", 145, 1900, 2850, 185],
+  ["ハイブリッド", 91, 1080, 2600, 125],
+  ["ガソリン", 140, 970, 2450, 120],
+  ["ガソリン", 235, 1270, 2575, 130],
+  ["ガソリン", 156, 1370, 2725, 135],
+  ["ガソリン", 330, 1430, 2735, 125],
+];
 
 type Row = [string, string, string, string, Body, number, number, number, number, number, Grade["drive"], number, number, number, string];
 
@@ -53,6 +85,7 @@ export interface Generation { id: string; modelId: string; code: string; release
 export interface Spec {
   length: number; width: number; height: number; seats: number; cargo: number;
   drive: Grade["drive"]; accel: number; kmpl: number; newPrice: number;
+  fuel: Fuel; power: number; weight: number; wheelbase: number; clearance: number;
 }
 export interface GradeRecord { id: string; generationId: string; name: string; spec: Spec }
 
@@ -69,11 +102,12 @@ for (const r of rows) {
   if (!model) MODELS.push((model = { id: `d${MODELS.length + 1}`, makerId: maker.id, name: r[1], body: r[4] }));
   let gen = GENERATIONS.find((g) => g.modelId === model!.id && g.code === r[2]);
   if (!gen) GENERATIONS.push((gen = { id: `n${GENERATIONS.length + 1}`, modelId: model.id, code: r[2], release: r[14] }));
+  const ex = extras[GRADE_RECORDS.length];
   GRADE_RECORDS.push({
     id: `g${GRADE_RECORDS.length + 1}`,
     generationId: gen.id,
     name: r[3],
-    spec: { length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13] },
+    spec: { length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13], fuel: ex[0], power: ex[1], weight: ex[2], wheelbase: ex[3], clearance: ex[4] },
   });
 }
 

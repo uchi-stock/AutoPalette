@@ -16,4 +16,14 @@ describe("車両マスタの階層", () => {
   it("同じ車種・世代の複数グレードは世代を共有する", () => {
     expect(GENERATIONS.length).toBeLessThanOrEqual(GRADE_RECORDS.length);
   });
+
+  it("追加の諸元がすべてのグレードに入っている", () => {
+    for (const g of GRADES) {
+      expect(["ガソリン", "ハイブリッド", "ディーゼル", "EV"]).toContain(g.fuel);
+      expect(g.power).toBeGreaterThan(0);
+      expect(g.weight).toBeGreaterThan(0);
+      expect(g.wheelbase).toBeGreaterThan(0);
+      expect(g.clearance).toBeGreaterThan(0);
+    }
+  });
 });

@@ -33,6 +33,8 @@ function GradeCard({ g, why }: { g: Grade; why: string[] }) {
       <div className="specs">
         {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo}L
         <br />
+        {g.fuel}・{g.power}ps・{g.weight}kg・地上高{g.clearance}mm
+        <br />
         {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel}秒・{g.kmpl}km/L
         <br />
         新車 約{g.newPrice}万円・発売 {g.release}
@@ -163,6 +165,11 @@ function CompareTab({ listings }: { listings: Listing[] }) {
     ["0-100km/h", (_, g) => `${g.accel}秒`],
     ["燃費(WLTC)", (_, g) => `${g.kmpl}km/L`],
     ["駆動", (_, g) => g.drive],
+    ["燃料", (_, g) => g.fuel],
+    ["最高出力", (_, g) => `${g.power}ps`],
+    ["車両重量", (_, g) => `${g.weight}kg`],
+    ["ホイールベース", (_, g) => `${g.wheelbase}mm`],
+    ["最低地上高", (_, g) => `${g.clearance}mm`],
     ["新車価格", (_, g) => `約${g.newPrice}万円`],
     ["発売日", (_, g) => g.release],
   ];
