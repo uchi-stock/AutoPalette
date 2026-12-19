@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, reasons, searchGrades, type Conditions } from "./filter";
 import { matchGrades } from "./matcher";
-import { loadListings, normalizeListing, saveListings, type Listing, type ListingStatus } from "./listings";
+import { daysListed, loadListings, normalizeListing, saveListings, setStatus, updatePrice, type Listing } from "./listings";
 
 type Tab = "search" | "register" | "compare";
 
@@ -86,6 +86,28 @@ function SearchTab() {
         ))}
       </ul>
     </section>
+  );
+}
+
+function PriceEditor(props: { listing: Listing; onChange: (l: Listing) => void }) {
+  const [v, setV] = useState<number | null>(null);
+  const l = props.listing;
+  return (
+    <div className="specs">
+      価格履歴: {l.priceHistory.map((p) => `${p.price}万`).join(" → ") || "なし"}・掲載{daysListed(l, new Date().toISOString())}日
+      <div className="row">
+        <input inputMode="decimal" value={v ?? ""} onChange={(e) => setV(num(e.target.value))} aria-label="新しい価格" placeholder="新しい価格(万円)" />
+        <button
+          disabled={v === null}
+          onClick={() => {
+            if (v !== null) props.onChange(updatePrice(l, v, new Date().toISOString()));
+            setV(null);
+          }}
+        >
+          価格を更新
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -208,11 +230,16 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
                 </>
               )}
             </div>
+            <PriceEditor
+              listing={l}
+              onChange={(next) => props.setListings(props.listings.map((x) => (x.id === l.id ? next : x)))}
+            />
             <button
-              onClick={() => {
-                const next: ListingStatus = l.status === "掲載中" ? "掲載終了" : "掲載中";
-                props.setListings(props.listings.map((x) => (x.id === l.id ? { ...x, status: next, checkedAt: new Date().toISOString() } : x)));
-              }}
+              onClick={() =>
+                props.setListings(
+                  props.listings.map((x) => (x.id === l.id ? setStatus(x, l.status === "掲載中" ? "掲載終了" : "掲載中", new Date().toISOString()) : x)),
+                )
+              }
             >
               {l.status === "掲載中" ? "掲載終了にする" : "掲載中に戻す"}
             </button>{" "}
