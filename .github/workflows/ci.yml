@@ -18,5 +18,7 @@ jobs:
     uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.220.0
     with:
       self_ref: v2.220.0
+      # backendを持たないため、packages形式（frontendのみ）で実行する
+      packages: '[{"dir":"frontend","build":true}]'
       # 自動マージ後、GITHUB_TOKENのマージではon: pushが動かないため、配信を明示的に起動する
       post_merge_workflows: deploy.yml
