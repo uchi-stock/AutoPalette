@@ -46,24 +46,44 @@ const rows: Row[] = [
   ["ホンダ", "シビックタイプR", "FL5", "標準", "スポーツ", 4595, 1890, 1405, 4, 410, "FF", 5.4, 12.5, 500, "2022-09"],
 ];
 
-export const GRADES: Grade[] = rows.map((r, i) => ({
-  id: `g${i + 1}`,
-  maker: r[0],
-  model: r[1],
-  generation: r[2],
-  grade: r[3],
-  body: r[4],
-  length: r[5],
-  width: r[6],
-  height: r[7],
-  seats: r[8],
-  cargo: r[9],
-  drive: r[10],
-  accel: r[11],
-  kmpl: r[12],
-  newPrice: r[13],
-  release: r[14],
-}));
+// --- 階層構造: メーカー → 車種 → 世代（型式・年式） → グレード → 諸元 ---
+export interface Maker { id: string; name: string }
+export interface Model { id: string; makerId: string; name: string; body: Body }
+export interface Generation { id: string; modelId: string; code: string; release: string } // code=型式・世代名、release=発売年月
+export interface Spec {
+  length: number; width: number; height: number; seats: number; cargo: number;
+  drive: Grade["drive"]; accel: number; kmpl: number; newPrice: number;
+}
+export interface GradeRecord { id: string; generationId: string; name: string; spec: Spec }
+
+export const MAKERS: Maker[] = [];
+export const MODELS: Model[] = [];
+export const GENERATIONS: Generation[] = [];
+export const GRADE_RECORDS: GradeRecord[] = [];
+
+// 入力表（rows）を、正規化した4つの表へ分解する。重複するメーカー・車種・世代は1件にまとめる
+for (const r of rows) {
+  let maker = MAKERS.find((m) => m.name === r[0]);
+  if (!maker) MAKERS.push((maker = { id: `m${MAKERS.length + 1}`, name: r[0] }));
+  let model = MODELS.find((m) => m.makerId === maker!.id && m.name === r[1]);
+  if (!model) MODELS.push((model = { id: `d${MODELS.length + 1}`, makerId: maker.id, name: r[1], body: r[4] }));
+  let gen = GENERATIONS.find((g) => g.modelId === model!.id && g.code === r[2]);
+  if (!gen) GENERATIONS.push((gen = { id: `n${GENERATIONS.length + 1}`, modelId: model.id, code: r[2], release: r[14] }));
+  GRADE_RECORDS.push({
+    id: `g${GRADE_RECORDS.length + 1}`,
+    generationId: gen.id,
+    name: r[3],
+    spec: { length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13] },
+  });
+}
+
+// 画面が読むための、結合済みの平らな表示用データ
+export const GRADES: Grade[] = GRADE_RECORDS.map((gr) => {
+  const gen = GENERATIONS.find((g) => g.id === gr.generationId)!;
+  const model = MODELS.find((m) => m.id === gen.modelId)!;
+  const maker = MAKERS.find((m) => m.id === model.makerId)!;
+  return { id: gr.id, maker: maker.name, model: model.name, generation: gen.code, grade: gr.name, body: model.body, release: gen.release, ...gr.spec };
+});
 
 export const BODIES: Body[] = ["SUV", "ワゴン", "ミニバン", "ハッチバック", "スポーツ"];
 
