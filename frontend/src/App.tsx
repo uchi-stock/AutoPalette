@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { parseQuery } from "./nl";
 import { BODIES, GRADES, SOURCE_NOTE, gradeLabel, type Grade } from "./data";
 import { priceDiffFromPeers, pricePerTenThousandKm } from "./compare";
-import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions, USED_AGES } from "./filter";
+import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions, type SortKey, SORT_LABELS, USED_AGES } from "./filter";
 import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
 import { badgeColor, badgeInitial, iconUrl } from "./makerIcons";
 import { matchGrades } from "./matcher";
@@ -121,6 +121,16 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
           </select>
         </label>
         <NumField label="発売年（以降）" unit="年" value={c.minReleaseYear} onChange={(v) => setC({ ...c, minReleaseYear: v })} />
+        <label>
+          並び順
+          <select value={c.sort} onChange={(e) => setC({ ...c, sort: e.target.value as SortKey })}>
+            {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+              <option key={k} value={k}>
+                {SORT_LABELS[k]}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <div className="chips">
         {BODIES.map((b) => (

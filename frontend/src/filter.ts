@@ -11,7 +11,11 @@ export interface Conditions {
   usedAge: number; // 何年落ちとして中古相場を見積もるか
   minReleaseYear: number | null; // 発売年（以降）
   bodies: Body[]; // 空なら全ボディ
+  sort: SortKey; // 並び順
 }
+
+export type SortKey = "price" | "release" | "kmpl";
+export const SORT_LABELS: Record<SortKey, string> = { price: "新車価格の安い順", release: "世代の新しい順", kmpl: "燃費の良い順" };
 
 export const EMPTY_CONDITIONS: Conditions = {
   minSeats: null,
@@ -24,6 +28,7 @@ export const EMPTY_CONDITIONS: Conditions = {
   usedAge: 4,
   minReleaseYear: null,
   bodies: [],
+  sort: "price",
 };
 
 // 年落ちごとの残価率（新車価格に対する中古相場の割合）。実データではなく、検証用の仮定
@@ -41,7 +46,7 @@ const usedOk = (g: Grade, c: Conditions) => {
   return e !== null && c.maxUsedPrice !== null && e <= c.maxUsedPrice;
 };
 
-// 条件に合うグレードを、新車価格の安い順で返す。nullの条件は無視する
+// 条件に合うグレードを、指定の順（初期は新車価格の安い順）で返す。nullの条件は無視する。同じ値のときは新車価格の安い順
 export function searchGrades(grades: Grade[], c: Conditions): Grade[] {
   return grades
     .filter(
@@ -56,7 +61,12 @@ export function searchGrades(grades: Grade[], c: Conditions): Grade[] {
         (c.minReleaseYear === null || Number(g.release.slice(0, 4)) >= c.minReleaseYear) &&
         (c.bodies.length === 0 || c.bodies.includes(g.body)),
     )
-    .sort((a, b) => (a.newPrice ?? Infinity) - (b.newPrice ?? Infinity));
+    .sort((a, b) => {
+      const byPrice = (a.newPrice ?? Infinity) - (b.newPrice ?? Infinity);
+      if (c.sort === "release") return b.release.localeCompare(a.release) || byPrice;
+      if (c.sort === "kmpl") return b.kmpl - a.kmpl || byPrice;
+      return byPrice;
+    });
 }
 
 // 用途のプリセット。押すと条件がまとめて入る
