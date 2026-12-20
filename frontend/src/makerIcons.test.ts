@@ -21,4 +21,9 @@ describe("makerIcons", () => {
     const makers = new Set(GRADES.map((g) => g.maker));
     for (const name of Object.keys(MAKER_ICON_FILES)) expect(makers.has(name)).toBe(true);
   });
+
+  it("画像を登録したメーカーはURLを返し、登録していないメーカーはnullを返す", () => {
+    expect(iconUrl("トヨタ", "/AutoPalette/")).toBe("/AutoPalette/makers/toyota.svg");
+    expect(iconUrl("存在しないメーカー", "/")).toBeNull();
+  });
 });

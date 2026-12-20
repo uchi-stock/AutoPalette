@@ -34,3 +34,4 @@ nav { flex-wrap: wrap; }
 .micon { display: inline-flex; width: 1.4em; height: 1.4em; margin-right: 6px; vertical-align: middle; border-radius: 6px; object-fit: contain; }
 .micon.badge { align-items: center; justify-content: center; color: #fff; font-size: 0.8em; font-weight: 700; }
 .src { font-size: 0.8em; color: #6b7280; }
+img.micon { width: auto; height: 1.2em; max-width: 5em; border-radius: 0; }
