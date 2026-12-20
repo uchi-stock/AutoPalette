@@ -1,0 +1,15 @@
+{
+  "old-brokenLogos": 0,
+  "old-logos": 32,
+  "old-httpErrors": [],
+  "new-brokenLogos": 0,
+  "new-logos": 32,
+  "new-httpErrors": [],
+  "diff": {
+    "search": 0,
+    "search-camp": 0,
+    "register": 0,
+    "compare": 0,
+    "csv": 0
+  }
+}
