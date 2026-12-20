@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { parseQuery } from "./nl";
-import { BODIES, GRADES, PRICE_FETCHED, SOURCE_NOTE, gradeLabel, type Grade } from "./data";
+import { BODIES, GRADES, SOURCE_NOTE, gradeLabel, type Grade } from "./data";
 import { priceDiffFromPeers, pricePerTenThousandKm } from "./compare";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions, USED_AGES } from "./filter";
 import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
@@ -56,7 +56,7 @@ function GradeCard({ g, why }: { g: Grade; why: string[] }) {
         <br />
         {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel === null ? "—" : `${g.accel}秒`}・{g.kmpl}km/L
         <br />
-        新車 {g.newPrice === null ? "—" : g.priceSource === "official" ? `${g.newPrice}万円` : `約${g.newPrice}万円`}{g.priceSource === "official" && g.source === "sample" ? `（トヨタ公式・税込・${PRICE_FETCHED}取得）` : ""}・発売 {g.release}
+        新車 {g.newPrice === null ? "—" : g.priceSource === "official" ? `${g.newPrice}万円` : `約${g.newPrice}万円`}・発売 {g.release}
         <br />
         <span className="src">{SOURCE_NOTE[g.source]}</span>
       </div>

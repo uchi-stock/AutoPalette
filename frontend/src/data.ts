@@ -32,15 +32,7 @@ export interface Grade {
 export type Source = "sample" | "official";
 export const SOURCE_NOTE: Record<Source, string> = {
   sample: "概算のサンプル値",
-  official: "出典: トヨタ公式 主要諸元表（2026年8月版）・価格はトヨタ公式サイト（税込）",
-};
-
-// 新車価格をトヨタ公式サイトの税込価格（メーカー希望小売価格）で置き換えた行。キーは「車種|グレード」、値は万円。
-// 名前・駆動・燃料の種別が公式のグレードと完全に一致するものだけを入れる（一致しないサンプル行は概算のまま）
-export const PRICE_FETCHED = "2026-12-20";
-const OFFICIAL_PRICES: Record<string, number> = {
-  "アクア|X": 249.7, // 公式 X（2WD）
-  "GR86|RZ": 351.8, // 公式 RZ 6速マニュアル
+  official: "出典: トヨタ公式 主要諸元表（2026年7〜9月版）・価格はトヨタ公式サイト（税込）",
 };
 
 export type Fuel = "ガソリン" | "ハイブリッド" | "ディーゼル" | "EV";
@@ -60,12 +52,9 @@ const extras: Extra[] = [
   ["ハイブリッド", 98, 1380, 2640, 130],
   ["ガソリン", 150, 1750, 2890, 155],
   ["ハイブリッド", 136, 1800, 2870, 150],
-  ["ガソリン", 170, 1650, 2850, 165],
   ["ガソリン", 118, 1330, 2740, 140],
   ["ディーゼル", 145, 1900, 2850, 185],
-  ["ハイブリッド", 91, 1080, 2600, 125],
   ["ガソリン", 140, 970, 2450, 120],
-  ["ガソリン", 235, 1270, 2575, 130],
   ["ガソリン", 156, 1370, 2725, 135],
   ["ガソリン", 330, 1430, 2735, 125],
 ];
@@ -85,12 +74,9 @@ const rows: Row[] = [
   ["トヨタ", "カローラツーリング", "210系", "W×B", "ワゴン", 4495, 1745, 1460, 5, 392, "FF", 10.5, 17.6, 300, "2019-09"],
   ["ホンダ", "ステップワゴン", "RP", "スパーダ", "ミニバン", 4830, 1750, 1840, 7, 300, "FF", 10.0, 15.0, 340, "2022-05"],
   ["日産", "セレナ", "C28", "e-POWER ハイウェイスターV", "ミニバン", 4690, 1695, 1870, 8, 300, "FF", 9.0, 18.0, 330, "2022-11"],
-  ["トヨタ", "ヴォクシー", "90系", "S-Z", "ミニバン", 4695, 1730, 1895, 7, 300, "FF", 10.0, 16.0, 350, "2022-01"],
   ["ホンダ", "フリード", "GB5", "G", "ミニバン", 4265, 1695, 1710, 6, 300, "FF", 11.5, 17.0, 250, "2016-09"],
   ["三菱", "デリカD:5", "CV1W", "P ディーゼル", "ミニバン", 4800, 1795, 1875, 7, 350, "4WD", 11.0, 12.6, 430, "2007-01"],
-  ["トヨタ", "アクア", "10系", "X", "ハッチバック", 4050, 1695, 1485, 5, 305, "FF", 11.0, 33.6, 200, "2021-07"],
   ["スズキ", "スイフトスポーツ", "ZC33S", "MT", "スポーツ", 3890, 1735, 1500, 5, 265, "FF", 7.0, 15.0, 190, "2017-09"],
-  ["トヨタ", "GR86", "ZN8", "RZ", "スポーツ", 4265, 1775, 1310, 4, 237, "FR", 6.3, 11.9, 330, "2021-10"],
   ["マツダ", "マツダ3ファストバック", "BP", "20S", "ハッチバック", 4460, 1795, 1440, 5, 295, "FF", 10.5, 15.0, 270, "2019-05"],
   ["ホンダ", "シビックタイプR", "FL5", "標準", "スポーツ", 4595, 1890, 1405, 4, 410, "FF", 5.4, 12.5, 500, "2022-09"],
 ];
@@ -127,9 +113,9 @@ function addGrade(maker: string, model: string, body: Body, gen: string, release
 rows.forEach((r, i) => {
   const ex = extras[i];
   addGrade(r[0], r[1], r[4], r[2], r[14], r[3], {
-    length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: OFFICIAL_PRICES[`${r[1]}|${r[3]}`] ?? r[13],
+    length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13],
     fuel: ex[0], power: ex[1], weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
-    priceSource: `${r[1]}|${r[3]}` in OFFICIAL_PRICES ? "official" : "sample",
+    priceSource: "sample",
   });
 });
 
@@ -158,6 +144,40 @@ for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
     length: 4260, width: 1695, height: 1695, seats, cargo: null, drive: "FF", accel: null, kmpl, newPrice,
     fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official",
   });
+}
+
+// 他のトヨタ車の公式の行（2WDのみ。E-Four・4WDは未収録）。諸元表PDFの値と、公式サイトの税込価格を転記。
+// 荷室容量・0-100km/h加速は諸元表に無いためnull。発売年月は世代の発売時期（諸元表の記載ではない）。
+// [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L, メーカー希望小売価格(税込・万円), 全長mm]
+type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; rows: [string, number, Fuel, number, number, number, number, number][] };
+const OTHER_TOYOTA: OfficialCar[] = [
+  { maker: "トヨタ", model: "アクア", body: "ハッチバック", gen: "10系", release: "2021-07", width: 1695, height: 1485, wheelbase: 2600, clearance: 140, drive: "FF", rows: [
+    ["Z（2WD）", 5, "ハイブリッド", 91, 1150, 33.6, 285.8, 4080],
+    ["G（2WD）", 5, "ハイブリッド", 91, 1130, 33.6, 268.7, 4080],
+    ["X（2WD）", 5, "ハイブリッド", 91, 1120, 34.3, 249.7, 4080],
+    ["U（2WD）", 5, "ハイブリッド", 91, 1130, 33.6, 244.3, 4080],
+    ["GR SPORT（2WD）", 5, "ハイブリッド", 91, 1160, 30.7, 323.8, 4100],
+  ] },
+  { maker: "トヨタ", model: "ヴォクシー", body: "ミニバン", gen: "90系", release: "2022-01", width: 1730, height: 1895, wheelbase: 2850, clearance: 140, drive: "FF", rows: [
+    ["S-Z 2WD（7人乗り）", 7, "ハイブリッド", 98, 1680, 23.4, 412.7, 4695],
+    ["S-G 2WD（7人乗り）", 7, "ハイブリッド", 98, 1650, 23.6, 375.1, 4695],
+    ["S-G 2WD（8人乗り）", 8, "ハイブリッド", 98, 1650, 23.6, 375.1, 4695],
+  ] },
+  { maker: "トヨタ", model: "GR86", body: "スポーツ", gen: "ZN8", release: "2021-10", width: 1775, height: 1310, wheelbase: 2575, clearance: 130, drive: "FR", rows: [
+    ["RZ 6速AT", 4, "ガソリン", 235, 1300, 11.7, 361.6, 4265],
+    ["RZ 6速MT", 4, "ガソリン", 235, 1280, 11.9, 351.8, 4265],
+    ["SZ 6速AT", 4, "ガソリン", 235, 1290, 11.8, 329.3, 4265],
+    ["SZ 6速MT", 4, "ガソリン", 235, 1270, 12.0, 319.5, 4265],
+    ["RC 6速MT", 4, "ガソリン", 235, 1270, 12.0, 293.6, 4265],
+  ] },
+];
+for (const c of OTHER_TOYOTA) {
+  for (const [name, seats, fuel, power, weight, kmpl, newPrice, length] of c.rows) {
+    addGrade(c.maker, c.model, c.body, c.gen, c.release, name, {
+      length, width: c.width, height: c.height, seats, cargo: null, drive: c.drive, accel: null, kmpl, newPrice,
+      fuel, power, weight, wheelbase: c.wheelbase, clearance: c.clearance, source: "official", priceSource: "official",
+    });
+  }
 }
 
 // 画面が読むための、結合済みの平らな表示用データ
