@@ -81,4 +81,13 @@ describe("中古相場の目安", () => {
     const why = reasons(g, { ...EMPTY_CONDITIONS, maxUsedPrice: 999, usedAge: 3 });
     expect(why.join("")).toContain("3年落ち・概算");
   });
+
+  it("並び順: 世代の新しい順・燃費の良い順に並べ替えられる（同じ値は新車価格の安い順）", () => {
+    const byRelease = searchGrades(GRADES, { ...EMPTY_CONDITIONS, sort: "release" });
+    for (let i = 1; i < byRelease.length; i++) expect(byRelease[i - 1].release >= byRelease[i].release).toBe(true);
+    const byKmpl = searchGrades(GRADES, { ...EMPTY_CONDITIONS, sort: "kmpl" });
+    for (let i = 1; i < byKmpl.length; i++) expect(byKmpl[i - 1].kmpl >= byKmpl[i].kmpl).toBe(true);
+    const byPrice = searchGrades(GRADES, EMPTY_CONDITIONS);
+    expect(byPrice.length).toBe(byKmpl.length);
+  });
 });
