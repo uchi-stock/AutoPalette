@@ -1,8 +1,10 @@
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
-// GitHub Pagesのプロジェクトページ（/AutoPalette/）で配信するためbaseを指定する
-export default defineConfig({
-  base: "/AutoPalette/",
+// 既定はGitHub Pagesのプロジェクトページ（/AutoPalette/）。
+// S3 + CloudFront（ルート配信）では、ビルド時にVITE_BASE=/ を渡す
+export default defineConfig(({ mode }) => ({
+  base: loadEnv(mode, ".", "VITE_").VITE_BASE ?? "/AutoPalette/",
   plugins: [react()],
-});
+}));
