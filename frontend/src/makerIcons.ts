@@ -6,6 +6,8 @@ export const MAKER_ICON_FILES: Record<string, string> = {
   日産: "nissan.svg",
   マツダ: "mazda.svg",
   スズキ: "suzuki.svg",
+  スバル: "subaru.png",
+  三菱: "mitsubishi.svg",
 };
 
 // バッジの色。メーカー名から決まる、ブランドとは無関係の中立色

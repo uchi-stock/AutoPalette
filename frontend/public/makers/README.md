@@ -19,10 +19,11 @@
 | 日産 | nissan.svg | Nissan_2020_logo.svg |
 | マツダ | mazda.svg | Mazda_logo.svg |
 | スズキ | suzuki.svg | Suzuki_Motor_Corporation_logo.svg |
+| スバル | subaru.png | Subaru_Logo_2024.svg（原本のSVGが約1.6MBと重いため、Commonsが生成した250px幅のPNGを使用） |
+| 三菱 | mitsubishi.svg | Mitsubishi_motors_new_logo.svg |
 
 ## 注意
 
 - ロゴは商標です。著作権がパブリックドメインでも、商標としての権利は残ります。
 - ここでは、メーカーを見分けるための表示だけに使います。メーカーとの提携や推奨を示すものではありません。
 - 各社のロゴ利用条件に反する場合や、掲載の中止を求められた場合は、削除します。
-- スバル・三菱は、取得元のアクセス制限で取れていないため、バッジのままです。
