@@ -31,11 +31,11 @@ describe("車両マスタの階層", () => {
     const official = GRADES.filter((g) => g.source === "official");
     expect(official.length).toBeGreaterThan(0);
     for (const g of official) {
-      expect(g.model).toBe("シエンタ");
+      expect(["シエンタ", "アクア", "ヴォクシー", "GR86"]).toContain(g.model);
       expect(g.accel).toBeNull();
       expect(g.cargo).toBeNull();
-      expect(g.newPrice).toBeGreaterThan(200); // 万円（Xガソリン5人乗りが約214.6万円〜）
-      expect(g.length).toBe(4260);
+      expect(g.newPrice).toBeGreaterThan(200); // 万円（シエンタXガソリン5人乗りが約214.6万円〜）
+      expect(g.priceSource).toBe("official");
     }
   });
 
@@ -43,14 +43,15 @@ describe("車両マスタの階層", () => {
     expect(GRADES.every((g) => g.source === "sample" || g.source === "official")).toBe(true);
   });
 
-  it("価格だけ公式のサンプル行（アクアX・GR86 RZ）は、公式の税込価格が入り、他の項目はサンプルのまま", () => {
-    const aqua = GRADES.find((g) => g.model === "アクア" && g.grade === "X")!;
-    const gr86 = GRADES.find((g) => g.model === "GR86" && g.grade === "RZ")!;
-    expect([aqua.newPrice, aqua.priceSource, aqua.source]).toEqual([249.7, "official", "sample"]);
-    expect([gr86.newPrice, gr86.priceSource, gr86.source]).toEqual([351.8, "official", "sample"]);
+  it("公式の行は、シエンタ12・アクア5・ヴォクシー3・GR86 5の25行で、サンプルの行とは重ならない", () => {
+    const count = (m: string, src: string) => GRADES.filter((g) => g.model === m && g.source === src).length;
+    expect([count("シエンタ", "official"), count("アクア", "official"), count("ヴォクシー", "official"), count("GR86", "official")]).toEqual([12, 5, 3, 5]);
+    expect([count("アクア", "sample"), count("ヴォクシー", "sample"), count("GR86", "sample")]).toEqual([0, 0, 0]);
   });
 
-  it("価格の出どころがofficialなのは、シエンタ12行と上記2行だけ", () => {
-    expect(GRADES.filter((g) => g.priceSource === "official").length).toBe(14);
+  it("GR86の公式の行は、後輪駆動・定員4・出力235psで、MTとATの燃費の差が出ている", () => {
+    const rz = GRADES.filter((g) => g.model === "GR86" && g.grade.startsWith("RZ"));
+    expect(rz.map((g) => [g.drive, g.seats, g.power])).toEqual([["FR", 4, 235], ["FR", 4, 235]]);
+    expect(rz.map((g) => g.kmpl).sort()).toEqual([11.7, 11.9]);
   });
 });
