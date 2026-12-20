@@ -120,6 +120,7 @@ jobs:
           [ "$ok" = "1" ] || { echo "::error::$SITE_URL が200で返りません"; exit 1; }
           asset=$(grep -o 'assets/[^"]*\.js' /tmp/index.html | head -1)
           curl -fsS -o /dev/null "$SITE_URL/$asset"
+          echo "::notice title=配信先（S3 + CloudFront）::$SITE_URL/"
           {
             echo "## 配信先（S3 + CloudFront）"
             echo ""
