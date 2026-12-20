@@ -7,6 +7,8 @@ export interface Conditions {
   maxWidth: number | null;
   maxAccel: number | null;
   maxNewPrice: number | null;
+  maxUsedPrice: number | null; // 中古の予算（以下）万円。新車価格×残価率の概算で比べる
+  usedAge: number; // 何年落ちとして中古相場を見積もるか
   minReleaseYear: number | null; // 発売年（以降）
   bodies: Body[]; // 空なら全ボディ
 }
@@ -18,8 +20,25 @@ export const EMPTY_CONDITIONS: Conditions = {
   maxWidth: null,
   maxAccel: null,
   maxNewPrice: null,
+  maxUsedPrice: null,
+  usedAge: 4,
   minReleaseYear: null,
   bodies: [],
+};
+
+// 年落ちごとの残価率（新車価格に対する中古相場の割合）。実データではなく、検証用の仮定
+const RESIDUAL: Record<number, number> = { 1: 0.8, 2: 0.7, 3: 0.62, 4: 0.55, 5: 0.48, 6: 0.42, 7: 0.37 };
+export const USED_AGES = [1, 2, 3, 4, 5, 6, 7];
+
+// 新車価格と年落ちから、中古相場の目安（万円）を概算する。新車価格が無ければnull
+export function estimateUsedPrice(newPrice: number | null, age: number): number | null {
+  if (newPrice === null) return null;
+  return Math.round(newPrice * (RESIDUAL[age] ?? RESIDUAL[7]));
+}
+
+const usedOk = (g: Grade, c: Conditions) => {
+  const e = estimateUsedPrice(g.newPrice, c.usedAge);
+  return e !== null && c.maxUsedPrice !== null && e <= c.maxUsedPrice;
 };
 
 // 条件に合うグレードを、新車価格の安い順で返す。nullの条件は無視する
@@ -33,6 +52,7 @@ export function searchGrades(grades: Grade[], c: Conditions): Grade[] {
         (c.maxWidth === null || g.width <= c.maxWidth) &&
         (c.maxAccel === null || (g.accel !== null && g.accel <= c.maxAccel)) &&
         (c.maxNewPrice === null || (g.newPrice !== null && g.newPrice <= c.maxNewPrice)) &&
+        (c.maxUsedPrice === null || usedOk(g, c)) &&
         (c.minReleaseYear === null || Number(g.release.slice(0, 4)) >= c.minReleaseYear) &&
         (c.bodies.length === 0 || c.bodies.includes(g.body)),
     )
@@ -67,6 +87,7 @@ export function reasons(g: Grade, c: Conditions): string[] {
   if (c.maxWidth !== null) r.push(`全幅${g.width}mm`);
   if (c.maxAccel !== null) r.push(`0-100km/h ${g.accel}秒`);
   if (c.maxNewPrice !== null) r.push(`新車約${g.newPrice}万円`);
+  if (c.maxUsedPrice !== null) r.push(`中古相場の目安 約${estimateUsedPrice(g.newPrice, c.usedAge)}万円（${c.usedAge}年落ち・概算）`);
   if (c.minReleaseYear !== null) r.push(`発売${g.release}`);
   if (c.bodies.length > 0) r.push(g.body);
   return r;
@@ -86,6 +107,7 @@ export function evaluate(g: Grade, c: Conditions): Check[] {
   if (c.maxWidth !== null) r.push({ label: `全幅${c.maxWidth}mm以下`, ok: g.width <= c.maxWidth });
   if (c.maxAccel !== null) r.push({ label: `0-100km/h ${c.maxAccel}秒以下`, ok: g.accel !== null && g.accel <= c.maxAccel });
   if (c.maxNewPrice !== null) r.push({ label: `新車${c.maxNewPrice}万円以下`, ok: g.newPrice !== null && g.newPrice <= c.maxNewPrice });
+  if (c.maxUsedPrice !== null) r.push({ label: `中古${c.maxUsedPrice}万円以下（${c.usedAge}年落ち・概算）`, ok: usedOk(g, c) });
   if (c.minReleaseYear !== null) r.push({ label: `発売${c.minReleaseYear}年以降`, ok: Number(g.release.slice(0, 4)) >= c.minReleaseYear });
   if (c.bodies.length > 0) r.push({ label: `ボディ${c.bodies.join("/")}`, ok: c.bodies.includes(g.body) });
   return r;

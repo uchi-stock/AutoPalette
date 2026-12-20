@@ -64,3 +64,20 @@ describe("値が無い項目の扱い", () => {
     expect(all[all.length - 1].newPrice).toBeNull();
   });
 });
+
+describe("中古相場の目安", () => {
+  it("新車価格×残価率で概算し、新車価格が無いグレードは対象外", async () => {
+    const { estimateUsedPrice } = await import("./filter");
+    expect(estimateUsedPrice(200, 4)).toBe(110);
+    expect(estimateUsedPrice(null, 4)).toBeNull();
+    const r = searchGrades(GRADES, { ...EMPTY_CONDITIONS, maxUsedPrice: 150, usedAge: 4 });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((g) => g.newPrice !== null && g.newPrice * 0.55 <= 150.5)).toBe(true);
+  });
+
+  it("理由に、年落ちと概算の旨が出る", () => {
+    const g = GRADES.find((x) => x.newPrice !== null)!;
+    const why = reasons(g, { ...EMPTY_CONDITIONS, maxUsedPrice: 999, usedAge: 3 });
+    expect(why.join("")).toContain("3年落ち・概算");
+  });
+});
