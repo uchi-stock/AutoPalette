@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { parseQuery } from "./nl";
 import { BODIES, GRADES, SOURCE_NOTE, gradeLabel, type Grade } from "./data";
 import { priceDiffFromPeers, pricePerTenThousandKm } from "./compare";
-import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions } from "./filter";
+import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions, USED_AGES } from "./filter";
 import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
 import { badgeColor, badgeInitial, iconUrl } from "./makerIcons";
 import { matchGrades } from "./matcher";
@@ -67,8 +68,29 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
   const results = searchGrades(GRADES, c);
   const toggleBody = (b: Grade["body"]) =>
     setC({ ...c, bodies: c.bodies.includes(b) ? c.bodies.filter((x) => x !== b) : [...c.bodies, b] });
+  const [text, setText] = useState("");
+  const [notes, setNotes] = useState<string[] | null>(null);
+  const applyText = () => {
+    const r = parseQuery(text);
+    setNotes(r.notes);
+    if (r.notes.length > 0) setC({ ...EMPTY_CONDITIONS, ...r.conditions });
+  };
   return (
     <section>
+      <div className="row">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-label="ひとことで探す"
+          placeholder="例: 家族4人でキャンプ、3〜5年落ち、予算300万"
+        />
+        <button disabled={text.trim() === ""} onClick={applyText}>
+          条件にする
+        </button>
+      </div>
+      {notes !== null && (
+        <p className="note">{notes.length > 0 ? `読み取った条件: ${notes.join(" / ")}` : "読み取れる条件がありませんでした。下の用途ボタンや入力欄を使ってください。"}</p>
+      )}
       <p className="note">用途を選ぶと条件が入ります（重ねて選べます）。</p>
       <div className="chips">
         {PRESETS.map((p) => (
@@ -87,6 +109,17 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
         <NumField label="全幅（以下）" unit="mm" value={c.maxWidth} onChange={(v) => setC({ ...c, maxWidth: v })} />
         <NumField label="0-100km/h（以下）" unit="秒" value={c.maxAccel} onChange={(v) => setC({ ...c, maxAccel: v })} />
         <NumField label="新車価格（以下）" unit="万円" value={c.maxNewPrice} onChange={(v) => setC({ ...c, maxNewPrice: v })} />
+        <NumField label="中古の予算（以下・概算）" unit="万円" value={c.maxUsedPrice} onChange={(v) => setC({ ...c, maxUsedPrice: v })} />
+        <label>
+          中古の年数
+          <select value={c.usedAge} onChange={(e) => setC({ ...c, usedAge: Number(e.target.value) })}>
+            {USED_AGES.map((a) => (
+              <option key={a} value={a}>
+                {a}年落ち
+              </option>
+            ))}
+          </select>
+        </label>
         <NumField label="発売年（以降）" unit="年" value={c.minReleaseYear} onChange={(v) => setC({ ...c, minReleaseYear: v })} />
       </div>
       <div className="chips">
