@@ -27,14 +27,14 @@ describe("車両マスタの階層", () => {
     }
   });
 
-  it("公式諸元の行は出典つきで、諸元表に無い項目はnullになっている", () => {
+  it("公式の行は出典つきで、諸元表に無い項目（加速・荷室）はnull、価格は公式の税込価格が入っている", () => {
     const official = GRADES.filter((g) => g.source === "official");
     expect(official.length).toBeGreaterThan(0);
     for (const g of official) {
       expect(g.model).toBe("シエンタ");
       expect(g.accel).toBeNull();
       expect(g.cargo).toBeNull();
-      expect(g.newPrice).toBeNull();
+      expect(g.newPrice).toBeGreaterThan(200); // 万円（Xガソリン5人乗りが約214.6万円〜）
       expect(g.length).toBe(4260);
     }
   });
