@@ -28,15 +28,15 @@ export function searchGrades(grades: Grade[], c: Conditions): Grade[] {
     .filter(
       (g) =>
         (c.minSeats === null || g.seats >= c.minSeats) &&
-        (c.minCargo === null || g.cargo >= c.minCargo) &&
+        (c.minCargo === null || (g.cargo !== null && g.cargo >= c.minCargo)) &&
         (c.maxLength === null || g.length <= c.maxLength) &&
         (c.maxWidth === null || g.width <= c.maxWidth) &&
-        (c.maxAccel === null || g.accel <= c.maxAccel) &&
-        (c.maxNewPrice === null || g.newPrice <= c.maxNewPrice) &&
+        (c.maxAccel === null || (g.accel !== null && g.accel <= c.maxAccel)) &&
+        (c.maxNewPrice === null || (g.newPrice !== null && g.newPrice <= c.maxNewPrice)) &&
         (c.minReleaseYear === null || Number(g.release.slice(0, 4)) >= c.minReleaseYear) &&
         (c.bodies.length === 0 || c.bodies.includes(g.body)),
     )
-    .sort((a, b) => a.newPrice - b.newPrice);
+    .sort((a, b) => (a.newPrice ?? Infinity) - (b.newPrice ?? Infinity));
 }
 
 // 用途のプリセット。押すと条件がまとめて入る
@@ -81,11 +81,11 @@ export interface Check {
 export function evaluate(g: Grade, c: Conditions): Check[] {
   const r: Check[] = [];
   if (c.minSeats !== null) r.push({ label: `定員${c.minSeats}名以上`, ok: g.seats >= c.minSeats });
-  if (c.minCargo !== null) r.push({ label: `荷室${c.minCargo}L以上`, ok: g.cargo >= c.minCargo });
+  if (c.minCargo !== null) r.push({ label: `荷室${c.minCargo}L以上`, ok: g.cargo !== null && g.cargo >= c.minCargo });
   if (c.maxLength !== null) r.push({ label: `全長${c.maxLength}mm以下`, ok: g.length <= c.maxLength });
   if (c.maxWidth !== null) r.push({ label: `全幅${c.maxWidth}mm以下`, ok: g.width <= c.maxWidth });
-  if (c.maxAccel !== null) r.push({ label: `0-100km/h ${c.maxAccel}秒以下`, ok: g.accel <= c.maxAccel });
-  if (c.maxNewPrice !== null) r.push({ label: `新車${c.maxNewPrice}万円以下`, ok: g.newPrice <= c.maxNewPrice });
+  if (c.maxAccel !== null) r.push({ label: `0-100km/h ${c.maxAccel}秒以下`, ok: g.accel !== null && g.accel <= c.maxAccel });
+  if (c.maxNewPrice !== null) r.push({ label: `新車${c.maxNewPrice}万円以下`, ok: g.newPrice !== null && g.newPrice <= c.maxNewPrice });
   if (c.minReleaseYear !== null) r.push({ label: `発売${c.minReleaseYear}年以降`, ok: Number(g.release.slice(0, 4)) >= c.minReleaseYear });
   if (c.bodies.length > 0) r.push({ label: `ボディ${c.bodies.join("/")}`, ok: c.bodies.includes(g.body) });
   return r;

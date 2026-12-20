@@ -6,7 +6,7 @@ describe("searchGrades", () => {
   it("条件なしなら全グレードを新車価格の安い順で返す", () => {
     const r = searchGrades(GRADES, EMPTY_CONDITIONS);
     expect(r).toHaveLength(GRADES.length);
-    expect(r[0].newPrice).toBeLessThanOrEqual(r[1].newPrice);
+    expect(r[0].newPrice ?? Infinity).toBeLessThanOrEqual(r[1].newPrice ?? Infinity);
   });
 
   it("定員・加速・全幅で絞り込める", () => {
@@ -39,11 +39,28 @@ describe("searchGrades", () => {
     const c = applyPreset(EMPTY_CONDITIONS, camp);
     const r = searchGrades(GRADES, c);
     expect(r.length).toBeGreaterThan(0);
-    expect(r.every((g) => g.seats >= 5 && g.cargo >= 450)).toBe(true);
+    expect(r.every((g) => g.seats >= 5 && (g.cargo ?? 0) >= 450)).toBe(true);
   });
 
   it("理由は指定した条件の分だけ返す", () => {
     expect(reasons(GRADES[0], EMPTY_CONDITIONS)).toEqual([]);
     expect(reasons(GRADES[0], { ...EMPTY_CONDITIONS, minSeats: 5, maxAccel: 11 })).toHaveLength(2);
+  });
+});
+
+describe("値が無い項目の扱い", () => {
+  it("荷室・加速・価格の条件を付けると、値が無いグレードは外れる", () => {
+    const base = { ...EMPTY_CONDITIONS };
+    const hasNull = (g: { cargo: number | null; accel: number | null; newPrice: number | null }) =>
+      g.cargo === null || g.accel === null || g.newPrice === null;
+    expect(searchGrades(GRADES, { ...base, minCargo: 1 }).some(hasNull)).toBe(false);
+    expect(searchGrades(GRADES, { ...base, maxAccel: 99 }).some(hasNull)).toBe(false);
+    expect(searchGrades(GRADES, { ...base, maxNewPrice: 9999 }).some(hasNull)).toBe(false);
+  });
+
+  it("条件なしなら、値が無いグレードも一覧に出て、価格不明は末尾に並ぶ", () => {
+    const all = searchGrades(GRADES, EMPTY_CONDITIONS);
+    expect(all).toHaveLength(GRADES.length);
+    expect(all[all.length - 1].newPrice).toBeNull();
   });
 });
