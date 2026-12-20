@@ -49,19 +49,20 @@ describe("searchGrades", () => {
 });
 
 describe("値が無い項目の扱い", () => {
-  it("荷室・加速・価格の条件を付けると、値が無いグレードは外れる", () => {
+  it("荷室・加速の条件を付けると、値が無いグレードは外れる", () => {
     const base = { ...EMPTY_CONDITIONS };
-    const hasNull = (g: { cargo: number | null; accel: number | null; newPrice: number | null }) =>
-      g.cargo === null || g.accel === null || g.newPrice === null;
-    expect(searchGrades(GRADES, { ...base, minCargo: 1 }).some(hasNull)).toBe(false);
-    expect(searchGrades(GRADES, { ...base, maxAccel: 99 }).some(hasNull)).toBe(false);
-    expect(searchGrades(GRADES, { ...base, maxNewPrice: 9999 }).some(hasNull)).toBe(false);
+    expect(searchGrades(GRADES, { ...base, minCargo: 1 }).some((g) => g.cargo === null)).toBe(false);
+    expect(searchGrades(GRADES, { ...base, maxAccel: 99 }).some((g) => g.accel === null)).toBe(false);
   });
 
-  it("条件なしなら、値が無いグレードも一覧に出て、価格不明は末尾に並ぶ", () => {
-    const all = searchGrades(GRADES, EMPTY_CONDITIONS);
-    expect(all).toHaveLength(GRADES.length);
-    expect(all[all.length - 1].newPrice).toBeNull();
+  it("価格が無いグレードは、価格の条件で外れ、条件なしの一覧では末尾に並ぶ", () => {
+    const noPrice = { ...GRADES[0], id: "no-price", newPrice: null };
+    const list = [noPrice, ...GRADES];
+    expect(searchGrades(list, { ...EMPTY_CONDITIONS, maxNewPrice: 9999 }).some((g) => g.id === "no-price")).toBe(false);
+    expect(searchGrades(list, { ...EMPTY_CONDITIONS, maxUsedPrice: 9999 }).some((g) => g.id === "no-price")).toBe(false);
+    const all = searchGrades(list, EMPTY_CONDITIONS);
+    expect(all).toHaveLength(list.length);
+    expect(all[all.length - 1].id).toBe("no-price");
   });
 });
 
