@@ -34,3 +34,94 @@ jobs:
           working-directory: frontend
           node-version: "24"
           artifact-path: frontend/dist
+
+  # --- S3 + CloudFrontへの配信（#37）。移行の確認が済むまで、上のGitHub Pagesと並行して動かす ---
+  infra:
+    name: "配信基盤（S3・CloudFront）を整える"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      bucket: ${{ steps.out.outputs.bucket }}
+      distribution: ${{ steps.out.outputs.distribution }}
+      url: ${{ steps.out.outputs.url }}
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ap-northeast-1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - name: 依存をインストールする
+        working-directory: infra
+        run: npm ci
+      - name: 基盤をデプロイする（変更が無ければ何も起きない）
+        working-directory: infra
+        run: npx osls deploy
+      - id: out
+        name: デプロイ先の情報を取り出す
+        run: |
+          q() { aws cloudformation describe-stacks --stack-name autopalette-web-prod --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          echo "bucket=$(q SiteBucketName)" >> "$GITHUB_OUTPUT"
+          echo "distribution=$(q SiteDistributionId)" >> "$GITHUB_OUTPUT"
+          echo "url=$(q SiteUrl)" >> "$GITHUB_OUTPUT"
+
+  s3:
+    name: "S3 + CloudFrontへ配信"
+    needs: infra
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ap-northeast-1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: ルート配信用にビルドする
+        working-directory: frontend
+        env:
+          VITE_BASE: /
+        run: |
+          npm ci
+          npm run build
+      - name: S3へ同期する（ハッシュ付きは長期キャッシュ、それ以外は都度確認）
+        env:
+          BUCKET: ${{ needs.infra.outputs.bucket }}
+        run: |
+          aws s3 sync frontend/dist/ "s3://$BUCKET/" --delete --cache-control "no-cache" --exclude "assets/*"
+          aws s3 sync frontend/dist/assets/ "s3://$BUCKET/assets/" --cache-control "public, max-age=31536000, immutable"
+      - name: CloudFrontのキャッシュを無効化する
+        env:
+          DISTRIBUTION: ${{ needs.infra.outputs.distribution }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*"
+      - name: 疎通を確認する
+        env:
+          SITE_URL: ${{ needs.infra.outputs.url }}
+        run: |
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /tmp/index.html -w "%{http_code}" "$SITE_URL/") && [ "$code" = "200" ] && grep -q 'id="root"' /tmp/index.html && ok=1 && break
+            sleep 10
+          done
+          [ "$ok" = "1" ] || { echo "::error::$SITE_URL が200で返りません"; exit 1; }
+          asset=$(grep -o 'assets/[^"]*\.js' /tmp/index.html | head -1)
+          curl -fsS -o /dev/null "$SITE_URL/$asset"
+          {
+            echo "## 配信先（S3 + CloudFront）"
+            echo ""
+            echo "$SITE_URL/"
+          } >> "$GITHUB_STEP_SUMMARY"

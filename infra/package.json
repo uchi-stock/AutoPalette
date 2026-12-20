@@ -1,0 +1,9 @@
+{
+  "name": "autopalette-infra",
+  "private": true,
+  "version": "0.0.0",
+  "description": "AutoPaletteの配信基盤（S3 + CloudFront）をOSLSで定義する",
+  "devDependencies": {
+    "osls": "^4.11.0"
+  }
+}
