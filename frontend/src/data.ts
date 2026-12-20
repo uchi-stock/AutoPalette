@@ -13,18 +13,26 @@ export interface Grade {
   width: number; // 全幅 mm
   height: number; // 全高 mm
   seats: number; // 乗車定員
-  cargo: number; // 荷室容量 L（概算）
+  cargo: number | null; // 荷室容量 L（概算）。公式諸元表に無いものはnull
   drive: "FF" | "FR" | "4WD";
-  accel: number; // 0-100km/h 加速 秒（概算）
+  accel: number | null; // 0-100km/h 加速 秒（概算）。公式諸元表に無いものはnull
   kmpl: number; // WLTC燃費 km/L（概算）
-  newPrice: number; // 新車価格 万円（概算）
+  newPrice: number | null; // 新車価格 万円（概算）。公式諸元表に無いものはnull
   release: string; // 発売日（年-月、世代の発売時期・概算）
   fuel: Fuel; // 燃料・動力
   power: number; // 最高出力 ps（概算）
   weight: number; // 車両重量 kg（概算）
   wheelbase: number; // ホイールベース mm（概算）
   clearance: number; // 最低地上高 mm（概算）
+  source: Source; // 数値の出どころ
 }
+
+// 数値の出どころ。sampleは概算のダミー、officialはメーカー公式の諸元表から転記
+export type Source = "sample" | "official";
+export const SOURCE_NOTE: Record<Source, string> = {
+  sample: "概算のサンプル値",
+  official: "出典: トヨタ公式 主要諸元表（2026年8月版）",
+};
 
 export type Fuel = "ガソリン" | "ハイブリッド" | "ディーゼル" | "EV";
 
@@ -83,9 +91,10 @@ export interface Maker { id: string; name: string }
 export interface Model { id: string; makerId: string; name: string; body: Body }
 export interface Generation { id: string; modelId: string; code: string; release: string } // code=型式・世代名、release=発売年月
 export interface Spec {
-  length: number; width: number; height: number; seats: number; cargo: number;
-  drive: Grade["drive"]; accel: number; kmpl: number; newPrice: number;
+  length: number; width: number; height: number; seats: number; cargo: number | null;
+  drive: Grade["drive"]; accel: number | null; kmpl: number; newPrice: number | null;
   fuel: Fuel; power: number; weight: number; wheelbase: number; clearance: number;
+  source: Source;
 }
 export interface GradeRecord { id: string; generationId: string; name: string; spec: Spec }
 
@@ -94,20 +103,48 @@ export const MODELS: Model[] = [];
 export const GENERATIONS: Generation[] = [];
 export const GRADE_RECORDS: GradeRecord[] = [];
 
-// 入力表（rows）を、正規化した4つの表へ分解する。重複するメーカー・車種・世代は1件にまとめる
-for (const r of rows) {
-  let maker = MAKERS.find((m) => m.name === r[0]);
-  if (!maker) MAKERS.push((maker = { id: `m${MAKERS.length + 1}`, name: r[0] }));
-  let model = MODELS.find((m) => m.makerId === maker!.id && m.name === r[1]);
-  if (!model) MODELS.push((model = { id: `d${MODELS.length + 1}`, makerId: maker.id, name: r[1], body: r[4] }));
-  let gen = GENERATIONS.find((g) => g.modelId === model!.id && g.code === r[2]);
-  if (!gen) GENERATIONS.push((gen = { id: `n${GENERATIONS.length + 1}`, modelId: model.id, code: r[2], release: r[14] }));
-  const ex = extras[GRADE_RECORDS.length];
-  GRADE_RECORDS.push({
-    id: `g${GRADE_RECORDS.length + 1}`,
-    generationId: gen.id,
-    name: r[3],
-    spec: { length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13], fuel: ex[0], power: ex[1], weight: ex[2], wheelbase: ex[3], clearance: ex[4] },
+// 1グレードを、メーカー・車種・世代の表へ登録する。重複するメーカー・車種・世代は1件にまとめる
+function addGrade(maker: string, model: string, body: Body, gen: string, release: string, grade: string, spec: Spec) {
+  let mk = MAKERS.find((m) => m.name === maker);
+  if (!mk) MAKERS.push((mk = { id: `m${MAKERS.length + 1}`, name: maker }));
+  let md = MODELS.find((m) => m.makerId === mk!.id && m.name === model);
+  if (!md) MODELS.push((md = { id: `d${MODELS.length + 1}`, makerId: mk.id, name: model, body }));
+  let gn = GENERATIONS.find((g) => g.modelId === md!.id && g.code === gen);
+  if (!gn) GENERATIONS.push((gn = { id: `n${GENERATIONS.length + 1}`, modelId: md.id, code: gen, release }));
+  GRADE_RECORDS.push({ id: `g${GRADE_RECORDS.length + 1}`, generationId: gn.id, name: grade, spec });
+}
+
+rows.forEach((r, i) => {
+  const ex = extras[i];
+  addGrade(r[0], r[1], r[4], r[2], r[14], r[3], {
+    length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13],
+    fuel: ex[0], power: ex[1], weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
+  });
+});
+
+// メーカー公式の諸元表から転記した行（トヨタ シエンタ 10系・2WD）。
+// 諸元表に無い項目（0-100km/h加速・荷室容量・新車価格）はnull。E-Four（4WD）は未収録。
+// 発売年月は世代の発売時期（公式諸元表の記載ではない）。
+// [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L]
+type Official = [string, number, Fuel, number, number, number];
+const SIENTA: Official[] = [
+  ["ハイブリッド Z 7人乗り", 7, "ハイブリッド", 91, 1370, 27.6],
+  ["ハイブリッド Z 5人乗り", 5, "ハイブリッド", 91, 1350, 28.0],
+  ["ハイブリッド G 7人乗り", 7, "ハイブリッド", 91, 1360, 27.6],
+  ["ハイブリッド G 5人乗り", 5, "ハイブリッド", 91, 1340, 28.0],
+  ["ハイブリッド X 7人乗り", 7, "ハイブリッド", 91, 1350, 28.0],
+  ["ハイブリッド X 5人乗り", 5, "ハイブリッド", 91, 1330, 28.4],
+  ["ガソリン Z 7人乗り", 7, "ガソリン", 120, 1310, 18.0],
+  ["ガソリン Z 5人乗り", 5, "ガソリン", 120, 1290, 18.2],
+  ["ガソリン G 7人乗り", 7, "ガソリン", 120, 1310, 18.0],
+  ["ガソリン G 5人乗り", 5, "ガソリン", 120, 1290, 18.2],
+  ["ガソリン X 7人乗り", 7, "ガソリン", 120, 1300, 18.0],
+  ["ガソリン X 5人乗り", 5, "ガソリン", 120, 1280, 18.2],
+];
+for (const [name, seats, fuel, power, weight, kmpl] of SIENTA) {
+  addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
+    length: 4260, width: 1695, height: 1695, seats, cargo: null, drive: "FF", accel: null, kmpl, newPrice: null,
+    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official",
   });
 }
 

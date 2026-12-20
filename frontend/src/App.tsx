@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BODIES, GRADES, gradeLabel, type Grade } from "./data";
+import { BODIES, GRADES, SOURCE_NOTE, gradeLabel, type Grade } from "./data";
 import { priceDiffFromPeers, pricePerTenThousandKm } from "./compare";
 import { EMPTY_CONDITIONS, PRESETS, applyPreset, evaluate, reasons, searchGrades, type Conditions } from "./filter";
 import { CSV_HEADERS, CSV_SAMPLE, importListings } from "./csv";
@@ -49,13 +49,15 @@ function GradeCard({ g, why }: { g: Grade; why: string[] }) {
       </strong>
       {why.length > 0 && <div className="why">合致: {why.join(" / ")}</div>}
       <div className="specs">
-        {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo}L
+        {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo === null ? "—" : `${g.cargo}L`}
         <br />
         {g.fuel}・{g.power}ps・{g.weight}kg・地上高{g.clearance}mm
         <br />
-        {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel}秒・{g.kmpl}km/L
+        {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel === null ? "—" : `${g.accel}秒`}・{g.kmpl}km/L
         <br />
-        新車 約{g.newPrice}万円・発売 {g.release}
+        新車 {g.newPrice === null ? "—" : `約${g.newPrice}万円`}・発売 {g.release}
+        <br />
+        <span className="src">{SOURCE_NOTE[g.source]}</span>
       </div>
     </li>
   );
@@ -330,9 +332,9 @@ function CompareTab({ listings, conditions }: { listings: Listing[]; conditions:
     ["状態", (l) => l.status],
     ["ボディ", (_, g) => g.body],
     ["定員", (_, g) => `${g.seats}名`],
-    ["荷室", (_, g) => `${g.cargo}L`],
+    ["荷室", (_, g) => g.cargo === null ? "—" : `${g.cargo}L`],
     ["全長×全幅", (_, g) => `${g.length}×${g.width}`],
-    ["0-100km/h", (_, g) => `${g.accel}秒`],
+    ["0-100km/h", (_, g) => (g.accel === null ? "—" : `${g.accel}秒`)],
     ["燃費(WLTC)", (_, g) => `${g.kmpl}km/L`],
     ["駆動", (_, g) => g.drive],
     ["燃料", (_, g) => g.fuel],
@@ -340,7 +342,7 @@ function CompareTab({ listings, conditions }: { listings: Listing[]; conditions:
     ["車両重量", (_, g) => `${g.weight}kg`],
     ["ホイールベース", (_, g) => `${g.wheelbase}mm`],
     ["最低地上高", (_, g) => `${g.clearance}mm`],
-    ["新車価格", (_, g) => `約${g.newPrice}万円`],
+    ["新車価格", (_, g) => (g.newPrice === null ? "—" : `約${g.newPrice}万円`)],
     ["発売日", (_, g) => g.release],
   ];
   if (listings.length === 0) return <p className="note">先に「登録」タブで中古車を登録してください。</p>;
@@ -404,7 +406,7 @@ export function App() {
   return (
     <main>
       <h1>AutoPalette</h1>
-      <p className="note">車両データはサンプル（概算値）です。動作確認用のMVPです。</p>
+      <p className="note">車両データは、概算のサンプル値と、メーカー公式の諸元表から転記した値が混在します（出どころは各カードに表示）。「—」は諸元表に無い項目です。動作確認用のMVPです。</p>
       <nav>
         {tabs.map(([k, label]) => (
           <button key={k} className={tab === k ? "tab on" : "tab"} onClick={() => setTab(k)}>
