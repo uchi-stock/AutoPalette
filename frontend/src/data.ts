@@ -25,6 +25,7 @@ export interface Grade {
   wheelbase: number; // ホイールベース mm（概算）
   clearance: number; // 最低地上高 mm（概算）
   source: Source; // 数値の出どころ
+  priceSource: Source; // 新車価格だけの出どころ（行はサンプルでも、価格だけ公式のことがある）
 }
 
 // 数値の出どころ。sampleは概算のダミー、officialはメーカー公式の諸元表から転記
@@ -32,6 +33,14 @@ export type Source = "sample" | "official";
 export const SOURCE_NOTE: Record<Source, string> = {
   sample: "概算のサンプル値",
   official: "出典: トヨタ公式 主要諸元表（2026年8月版）・価格はトヨタ公式サイト（税込）",
+};
+
+// 新車価格をトヨタ公式サイトの税込価格（メーカー希望小売価格）で置き換えた行。キーは「車種|グレード」、値は万円。
+// 名前・駆動・燃料の種別が公式のグレードと完全に一致するものだけを入れる（一致しないサンプル行は概算のまま）
+export const PRICE_FETCHED = "2026-12-20";
+const OFFICIAL_PRICES: Record<string, number> = {
+  "アクア|X": 249.7, // 公式 X（2WD）
+  "GR86|RZ": 351.8, // 公式 RZ 6速マニュアル
 };
 
 export type Fuel = "ガソリン" | "ハイブリッド" | "ディーゼル" | "EV";
@@ -95,6 +104,7 @@ export interface Spec {
   drive: Grade["drive"]; accel: number | null; kmpl: number; newPrice: number | null;
   fuel: Fuel; power: number; weight: number; wheelbase: number; clearance: number;
   source: Source;
+  priceSource: Source;
 }
 export interface GradeRecord { id: string; generationId: string; name: string; spec: Spec }
 
@@ -117,8 +127,9 @@ function addGrade(maker: string, model: string, body: Body, gen: string, release
 rows.forEach((r, i) => {
   const ex = extras[i];
   addGrade(r[0], r[1], r[4], r[2], r[14], r[3], {
-    length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13],
+    length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: OFFICIAL_PRICES[`${r[1]}|${r[3]}`] ?? r[13],
     fuel: ex[0], power: ex[1], weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
+    priceSource: `${r[1]}|${r[3]}` in OFFICIAL_PRICES ? "official" : "sample",
   });
 });
 
@@ -145,7 +156,7 @@ const SIENTA: Official[] = [
 for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
   addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
     length: 4260, width: 1695, height: 1695, seats, cargo: null, drive: "FF", accel: null, kmpl, newPrice,
-    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official",
+    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official",
   });
 }
 

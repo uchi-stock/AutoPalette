@@ -42,4 +42,15 @@ describe("車両マスタの階層", () => {
   it("出どころはsampleかofficialのどちらかで、全グレードに入っている", () => {
     expect(GRADES.every((g) => g.source === "sample" || g.source === "official")).toBe(true);
   });
+
+  it("価格だけ公式のサンプル行（アクアX・GR86 RZ）は、公式の税込価格が入り、他の項目はサンプルのまま", () => {
+    const aqua = GRADES.find((g) => g.model === "アクア" && g.grade === "X")!;
+    const gr86 = GRADES.find((g) => g.model === "GR86" && g.grade === "RZ")!;
+    expect([aqua.newPrice, aqua.priceSource, aqua.source]).toEqual([249.7, "official", "sample"]);
+    expect([gr86.newPrice, gr86.priceSource, gr86.source]).toEqual([351.8, "official", "sample"]);
+  });
+
+  it("価格の出どころがofficialなのは、シエンタ12行と上記2行だけ", () => {
+    expect(GRADES.filter((g) => g.priceSource === "official").length).toBe(14);
+  });
 });
