@@ -1,0 +1,89 @@
+name: Migration Check
+
+# 配信先の移行前後（GitHub Pages と S3 + CloudFront）で、同じ画面が同じように動くかを見比べる（#37）。
+# 結果はJob Summaryに画像つきで出る。スマホのGitHubアプリから開ける
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: "旧URLと新URLを見比べる"
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ap-northeast-1
+      OLD_URL: https://uchi-stock.github.io/AutoPalette/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 新URLを取り出す
+        id: url
+        run: |
+          u=$(aws cloudformation describe-stacks --stack-name autopalette-web-prod --query "Stacks[0].Outputs[?OutputKey=='SiteUrl'].OutputValue" --output text)
+          echo "new=$u/" >> "$GITHUB_OUTPUT"
+          echo "::notice title=新しい配信先（CloudFront）::$u/"
+      - name: 撮影の道具を入れる
+        run: |
+          mkdir -p /tmp/mc && cd /tmp/mc
+          npm init -y >/dev/null
+          npm i playwright pixelmatch pngjs >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: 撮影して見比べる
+        env:
+          NEW_URL: ${{ steps.url.outputs.new }}
+        run: |
+          mkdir -p /tmp/mc/shots
+          cp scripts/migration-check.mjs /tmp/mc/
+          cd /tmp/mc && node migration-check.mjs "$OLD_URL" "$NEW_URL" /tmp/mc/shots
+      - name: 画像を公開ブランチへ置く
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          git clone --depth 1 --branch migration-check "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" /tmp/pub 2>/dev/null || {
+            git init -q /tmp/pub && cd /tmp/pub && git checkout -q --orphan migration-check &&
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          }
+          cd /tmp/pub
+          mkdir -p "runs/$RUN_ID" && cp /tmp/mc/shots/*.png /tmp/mc/shots/result.json "runs/$RUN_ID/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "chore: migration check run $RUN_ID" && git push -q origin migration-check
+      - name: 結果をJob Summaryへ出す
+        env:
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          NEW_URL: ${{ steps.url.outputs.new }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          r = json.load(open('/tmp/mc/shots/result.json'))
+          repo, run = os.environ['REPO'], os.environ['RUN_ID']
+          base = f"https://raw.githubusercontent.com/{repo}/migration-check/runs/{run}"
+          print("## 配信先の移行チェック\n")
+          print(f"- 旧（GitHub Pages）: {os.environ['OLD_URL']}")
+          print(f"- 新（CloudFront）: {os.environ['NEW_URL']}\n")
+          print("| 項目 | 旧 | 新 |\n|---|---|---|")
+          print(f"| ロゴ画像の数 | {r['old-logos']} | {r['new-logos']} |")
+          print(f"| ロゴの読み込み失敗 | {r['old-brokenLogos']} | {r['new-brokenLogos']} |")
+          print(f"| 4xx/5xxの応答 | {len(r['old-httpErrors'])}件 | {len(r['new-httpErrors'])}件 |\n")
+          if r['new-httpErrors']:
+              print("新URLの失敗した取得:\n"); [print(f"- {e}") for e in r['new-httpErrors']]
+          print("\n### 画面ごとの画像の差（0なら完全に同じ）\n")
+          print("| 画面 | 差のあるピクセル数 |\n|---|---|")
+          for k, v in r['diff'].items(): print(f"| {k} | {v} |")
+          print("\n### 見比べ（左: 旧 / 右: 新）\n")
+          for k in r['diff']:
+              print(f"**{k}**\n")
+              print(f'<img src="{base}/old-{k}.png" width="180"> <img src="{base}/new-{k}.png" width="180">\n')
+          PY
