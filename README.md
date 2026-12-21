@@ -2,7 +2,7 @@
 
 用途・性能条件から中古車の車種を探し、気になる車両を登録・比較する検証用MVP。
 
-- 公開URL: https://uchi-stock.github.io/AutoPalette/
+- 公開URL: https://d3pvyep7dvx2he.cloudfront.net/（旧URLのGitHub Pagesは、新URLへの案内ページ）
 - 構成: `frontend/`（React + Vite + TypeScript）のみ。ログイン無し、データはブラウザ内
 - 車両データはサンプル（概算値）
 
