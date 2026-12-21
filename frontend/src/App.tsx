@@ -58,7 +58,7 @@ function GradeCard({ g, why }: { g: Grade; why: string[] }) {
         <br />
         新車 {g.newPrice === null ? "—" : g.priceSource === "official" ? `${g.newPrice}万円` : `約${g.newPrice}万円`}・発売 {g.release}
         <br />
-        <span className="src">{SOURCE_NOTE[g.source]}</span>
+        <span className="src">{g.sourceNote ?? SOURCE_NOTE[g.source]}</span>
       </div>
     </li>
   );
