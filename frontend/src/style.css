@@ -1,37 +1,16 @@
-* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; background: #f5f6f8; color: #1d2330; }
+/* 共通のBootstrap 5.3を土台に、AutoPalette固有の部分だけを書く */
+:root { --bs-body-font-family: "M PLUS Rounded 1c", system-ui, -apple-system, "Hiragino Sans", sans-serif; --bs-body-bg: #f5f6f8; --bs-body-font-size: 0.95rem; }
 main { max-width: 640px; margin: 0 auto; padding: 12px; }
-h1 { font-size: 1.3rem; margin: 4px 0; }
-h2 { font-size: 1.05rem; margin-top: 20px; }
-nav { display: flex; gap: 6px; margin: 10px 0; }
-button { font: inherit; padding: 8px 12px; border: 1px solid #c3c9d4; border-radius: 8px; background: #fff; }
-.tab { flex: 1; }
-.tab.on, .primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
-.primary:disabled { opacity: 0.4; }
-.note { font-size: 0.85rem; color: #5b6475; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; margin: 6px 0; }
-.field .row { display: flex; align-items: center; gap: 4px; }
-input, select { font: inherit; font-size: 16px; padding: 8px; width: 100%; border: 1px solid #c3c9d4; border-radius: 8px; background: #fff; }
+.inline { display: flex; align-items: center; gap: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.chip { display: inline-flex; align-items: center; padding: 6px 12px; border: 1px solid #c3c9d4; border-radius: 16px; background: #fff; }
-.chip.on { background: #dbe8ff; border-color: #1f6feb; }
 .chip input { display: none; }
-.count { font-weight: 600; }
 .list { list-style: none; padding: 0; display: grid; gap: 8px; }
-.card { display: block; background: #fff; border-radius: 10px; padding: 10px 12px; border: 1px solid #e1e5ec; }
-.card.pick { display: flex; gap: 10px; align-items: center; }
-.card.pick input { width: auto; }
+.pick input { flex: none; }
 .specs { font-size: 0.85rem; color: #3b4455; margin: 4px 0; line-height: 1.5; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 0.85rem; background: #fff; }
-th, td { border: 1px solid #e1e5ec; padding: 6px; text-align: left; white-space: nowrap; }
-.why { font-size: 0.8rem; color: #1a7f37; margin: 2px 0; }
-button.chip { cursor: pointer; }
-textarea { width: 100%; font: inherit; font-size: 16px; padding: 8px; border: 1px solid #c3c9d4; border-radius: 8px; margin: 8px 0; }
-.err { color: #b42318; }
-nav { flex-wrap: wrap; }
+th, td { white-space: nowrap; }
 .micon { display: inline-flex; width: 1.4em; height: 1.4em; margin-right: 6px; vertical-align: middle; border-radius: 6px; object-fit: contain; }
 .micon.badge { align-items: center; justify-content: center; color: #fff; font-size: 0.8em; font-weight: 700; }
-.src { font-size: 0.8em; color: #6b7280; }
 img.micon { width: auto; height: 1.2em; max-width: 5em; border-radius: 0; }
