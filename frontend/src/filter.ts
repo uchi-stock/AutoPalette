@@ -46,18 +46,28 @@ const usedOk = (g: Grade, c: Conditions) => {
   return e !== null && c.maxUsedPrice !== null && e <= c.maxUsedPrice;
 };
 
-// 条件に合うグレードを、指定の順（初期は新車価格の安い順）で返す。nullの条件は無視する。同じ値のときは新車価格の安い順
+// 条件が付いているのに、値が資料に無く、満たすか確かめられない項目を返す（公式の行は荷室・加速が空欄）
+export function unknownFields(g: Grade, c: Conditions): string[] {
+  const u: string[] = [];
+  if (c.minCargo !== null && g.cargo === null) u.push("荷室容量");
+  if (c.maxAccel !== null && g.accel === null) u.push("0-100km/h加速");
+  if ((c.maxNewPrice !== null || c.maxUsedPrice !== null) && g.newPrice === null) u.push("新車価格");
+  return u;
+}
+
+// 条件に合うグレードを、指定の順（初期は新車価格の安い順）で返す。nullの条件は無視する。
+// 値が資料に無く、確かめられない項目は「不明」として候補に残す。同じ値のときは新車価格の安い順
 export function searchGrades(grades: Grade[], c: Conditions): Grade[] {
   return grades
     .filter(
       (g) =>
         (c.minSeats === null || g.seats >= c.minSeats) &&
-        (c.minCargo === null || (g.cargo !== null && g.cargo >= c.minCargo)) &&
+        (c.minCargo === null || g.cargo === null || g.cargo >= c.minCargo) &&
         (c.maxLength === null || g.length <= c.maxLength) &&
         (c.maxWidth === null || g.width <= c.maxWidth) &&
-        (c.maxAccel === null || (g.accel !== null && g.accel <= c.maxAccel)) &&
-        (c.maxNewPrice === null || (g.newPrice !== null && g.newPrice <= c.maxNewPrice)) &&
-        (c.maxUsedPrice === null || usedOk(g, c)) &&
+        (c.maxAccel === null || g.accel === null || g.accel <= c.maxAccel) &&
+        (c.maxNewPrice === null || g.newPrice === null || g.newPrice <= c.maxNewPrice) &&
+        (c.maxUsedPrice === null || g.newPrice === null || usedOk(g, c)) &&
         (c.minReleaseYear === null || Number(g.release.slice(0, 4)) >= c.minReleaseYear) &&
         (c.bodies.length === 0 || c.bodies.includes(g.body)),
     )
@@ -92,32 +102,34 @@ export function applyPreset(current: Conditions, preset: Preset): Conditions {
 export function reasons(g: Grade, c: Conditions): string[] {
   const r: string[] = [];
   if (c.minSeats !== null) r.push(`定員${g.seats}名`);
-  if (c.minCargo !== null) r.push(`荷室${g.cargo}L`);
+  if (c.minCargo !== null && g.cargo !== null) r.push(`荷室${g.cargo}L`);
   if (c.maxLength !== null) r.push(`全長${g.length}mm`);
   if (c.maxWidth !== null) r.push(`全幅${g.width}mm`);
-  if (c.maxAccel !== null) r.push(`0-100km/h ${g.accel}秒`);
-  if (c.maxNewPrice !== null) r.push(`新車約${g.newPrice}万円`);
-  if (c.maxUsedPrice !== null) r.push(`中古相場の目安 約${estimateUsedPrice(g.newPrice, c.usedAge)}万円（${c.usedAge}年落ち・概算）`);
+  if (c.maxAccel !== null && g.accel !== null) r.push(`0-100km/h ${g.accel}秒`);
+  if (c.maxNewPrice !== null && g.newPrice !== null) r.push(`新車約${g.newPrice}万円`);
+  if (c.maxUsedPrice !== null && g.newPrice !== null) r.push(`中古相場の目安 約${estimateUsedPrice(g.newPrice, c.usedAge)}万円（${c.usedAge}年落ち・概算）`);
   if (c.minReleaseYear !== null) r.push(`発売${g.release}`);
   if (c.bodies.length > 0) r.push(g.body);
+  for (const f of unknownFields(g, c)) r.push(`${f}は不明`);
   return r;
 }
 
 export interface Check {
   label: string;
   ok: boolean;
+  unknown?: boolean; // 値が資料に無く、満たすか確かめられない
 }
 
 // 指定した条件ごとに、その車が満たしているかを返す（満たさないものも含む）
 export function evaluate(g: Grade, c: Conditions): Check[] {
   const r: Check[] = [];
   if (c.minSeats !== null) r.push({ label: `定員${c.minSeats}名以上`, ok: g.seats >= c.minSeats });
-  if (c.minCargo !== null) r.push({ label: `荷室${c.minCargo}L以上`, ok: g.cargo !== null && g.cargo >= c.minCargo });
+  if (c.minCargo !== null) r.push({ label: `荷室${c.minCargo}L以上`, ok: g.cargo !== null && g.cargo >= c.minCargo, unknown: g.cargo === null });
   if (c.maxLength !== null) r.push({ label: `全長${c.maxLength}mm以下`, ok: g.length <= c.maxLength });
   if (c.maxWidth !== null) r.push({ label: `全幅${c.maxWidth}mm以下`, ok: g.width <= c.maxWidth });
-  if (c.maxAccel !== null) r.push({ label: `0-100km/h ${c.maxAccel}秒以下`, ok: g.accel !== null && g.accel <= c.maxAccel });
-  if (c.maxNewPrice !== null) r.push({ label: `新車${c.maxNewPrice}万円以下`, ok: g.newPrice !== null && g.newPrice <= c.maxNewPrice });
-  if (c.maxUsedPrice !== null) r.push({ label: `中古${c.maxUsedPrice}万円以下（${c.usedAge}年落ち・概算）`, ok: usedOk(g, c) });
+  if (c.maxAccel !== null) r.push({ label: `0-100km/h ${c.maxAccel}秒以下`, ok: g.accel !== null && g.accel <= c.maxAccel, unknown: g.accel === null });
+  if (c.maxNewPrice !== null) r.push({ label: `新車${c.maxNewPrice}万円以下`, ok: g.newPrice !== null && g.newPrice <= c.maxNewPrice, unknown: g.newPrice === null });
+  if (c.maxUsedPrice !== null) r.push({ label: `中古${c.maxUsedPrice}万円以下（${c.usedAge}年落ち・概算）`, ok: usedOk(g, c), unknown: g.newPrice === null });
   if (c.minReleaseYear !== null) r.push({ label: `発売${c.minReleaseYear}年以降`, ok: Number(g.release.slice(0, 4)) >= c.minReleaseYear });
   if (c.bodies.length > 0) r.push({ label: `ボディ${c.bodies.join("/")}`, ok: c.bodies.includes(g.body) });
   return r;
