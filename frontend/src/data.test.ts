@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GENERATIONS, GRADES, GRADE_RECORDS, MAKERS, MODELS } from "./data";
+import { GENERATIONS, GRADES, GRADE_RECORDS, MAKERS, MODELS, PRICE_FETCHED } from "./data";
 
 describe("車両マスタの階層", () => {
   it("グレード数は結合後の表示用データと一致する", () => {
@@ -63,5 +63,16 @@ describe("車両マスタの階層", () => {
     const rz = GRADES.filter((g) => g.model === "GR86" && g.grade.startsWith("RZ"));
     expect(rz.map((g) => [g.drive, g.seats, g.power])).toEqual([["FR", 4, 235], ["FR", 4, 235]]);
     expect(rz.map((g) => g.kmpl).sort()).toEqual([11.7, 11.9]);
+  });
+
+  it("公式の行は、資料の版と価格の取得日を含む出典を持ち、サンプルの行は持たない", () => {
+    for (const g of GRADES) {
+      if (g.source === "official") {
+        expect(g.sourceNote).toMatch(/主要諸元表（.+ 20\d\d年\d+月版）/);
+        expect(g.sourceNote).toContain(`${PRICE_FETCHED}取得`);
+      } else {
+        expect(g.sourceNote).toBeUndefined();
+      }
+    }
   });
 });

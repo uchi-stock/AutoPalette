@@ -26,14 +26,20 @@ export interface Grade {
   clearance: number; // 最低地上高 mm（概算）
   source: Source; // 数値の出どころ
   priceSource: Source; // 新車価格だけの出どころ（行はサンプルでも、価格だけ公式のことがある）
+  sourceNote?: string; // 出典の詳細（資料の版・取得日）。無ければSOURCE_NOTEの既定の文言を出す
 }
 
 // 数値の出どころ。sampleは概算のダミー、officialはメーカー公式の諸元表から転記
 export type Source = "sample" | "official";
 export const SOURCE_NOTE: Record<Source, string> = {
   sample: "概算のサンプル値",
-  official: "出典: トヨタ公式 主要諸元表（2026年7〜9月版）・価格はトヨタ公式サイト（税込）",
+  official: "出典: トヨタ公式 主要諸元表・価格（税込）",
 };
+
+// 出典の詳細の組み立て。諸元表の版は車種ごと、価格は取得日を持つ（価格は改定されるため）
+export const PRICE_FETCHED = "2026-12-20";
+const officialNote = (model: string, specVersion: string) =>
+  `出典: トヨタ公式 主要諸元表（${model} ${specVersion}）・価格はトヨタ公式サイト（税込・${PRICE_FETCHED}取得）`;
 
 export type Fuel = "ガソリン" | "ハイブリッド" | "ディーゼル" | "EV";
 
@@ -83,6 +89,7 @@ export interface Spec {
   fuel: Fuel; power: number; weight: number; wheelbase: number; clearance: number;
   source: Source;
   priceSource: Source;
+  sourceNote?: string;
 }
 export interface GradeRecord { id: string; generationId: string; name: string; spec: Spec }
 
@@ -134,51 +141,51 @@ const SIENTA: Official[] = [
 for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
   addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
     length: 4260, width: 1695, height: 1695, seats, cargo: null, drive: "FF", accel: null, kmpl, newPrice,
-    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official",
+    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
   });
 }
 
 // 他のトヨタ車の公式の行（2WDのみ。E-Four・4WDは未収録）。諸元表PDFの値と、公式サイトの税込価格を転記。
 // 荷室容量・0-100km/h加速は諸元表に無いためnull。発売年月は世代の発売時期（諸元表の記載ではない）。
 // [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L, メーカー希望小売価格(税込・万円), 全長mm, (グレードごとに違う全幅・全高・最低地上高)]
-type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number }>?][] };
+type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; specVersion: string; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number }>?][] };
 const OTHER_TOYOTA: OfficialCar[] = [
-  { maker: "トヨタ", model: "アクア", body: "ハッチバック", gen: "10系", release: "2021-07", width: 1695, height: 1485, wheelbase: 2600, clearance: 140, drive: "FF", rows: [
+  { maker: "トヨタ", model: "アクア", body: "ハッチバック", gen: "10系", release: "2021-07", width: 1695, height: 1485, wheelbase: 2600, clearance: 140, drive: "FF", specVersion: "2026年7月版", rows: [
     ["Z（2WD）", 5, "ハイブリッド", 91, 1150, 33.6, 285.8, 4080],
     ["G（2WD）", 5, "ハイブリッド", 91, 1130, 33.6, 268.7, 4080],
     ["X（2WD）", 5, "ハイブリッド", 91, 1120, 34.3, 249.7, 4080],
     ["U（2WD）", 5, "ハイブリッド", 91, 1130, 33.6, 244.3, 4080],
     ["GR SPORT（2WD）", 5, "ハイブリッド", 91, 1160, 30.7, 323.8, 4100],
   ] },
-  { maker: "トヨタ", model: "ヴォクシー", body: "ミニバン", gen: "90系", release: "2022-01", width: 1730, height: 1895, wheelbase: 2850, clearance: 140, drive: "FF", rows: [
+  { maker: "トヨタ", model: "ヴォクシー", body: "ミニバン", gen: "90系", release: "2022-01", width: 1730, height: 1895, wheelbase: 2850, clearance: 140, drive: "FF", specVersion: "2026年9月版", rows: [
     ["S-Z 2WD（7人乗り）", 7, "ハイブリッド", 98, 1680, 23.4, 412.7, 4695],
     ["S-G 2WD（7人乗り）", 7, "ハイブリッド", 98, 1650, 23.6, 375.1, 4695],
     ["S-G 2WD（8人乗り）", 8, "ハイブリッド", 98, 1650, 23.6, 375.1, 4695],
   ] },
-  { maker: "トヨタ", model: "GR86", body: "スポーツ", gen: "ZN8", release: "2021-10", width: 1775, height: 1310, wheelbase: 2575, clearance: 130, drive: "FR", rows: [
+  { maker: "トヨタ", model: "GR86", body: "スポーツ", gen: "ZN8", release: "2021-10", width: 1775, height: 1310, wheelbase: 2575, clearance: 130, drive: "FR", specVersion: "2026年8月版", rows: [
     ["RZ 6速AT", 4, "ガソリン", 235, 1300, 11.7, 361.6, 4265],
     ["RZ 6速MT", 4, "ガソリン", 235, 1280, 11.9, 351.8, 4265],
     ["SZ 6速AT", 4, "ガソリン", 235, 1290, 11.8, 329.3, 4265],
     ["SZ 6速MT", 4, "ガソリン", 235, 1270, 12.0, 319.5, 4265],
     ["RC 6速MT", 4, "ガソリン", 235, 1270, 12.0, 293.6, 4265],
   ] },
-  { maker: "トヨタ", model: "ハリアー", body: "SUV", gen: "80系", release: "2020-06", width: 1855, height: 1660, wheelbase: 2690, clearance: 190, drive: "FF", rows: [
+  { maker: "トヨタ", model: "ハリアー", body: "SUV", gen: "80系", release: "2020-06", width: 1855, height: 1660, wheelbase: 2690, clearance: 190, drive: "FF", specVersion: "2026年8月版", rows: [
     ["Z“Leather Package”（2WD）", 5, "ハイブリッド", 178, 1690, 22.4, 518.7, 4740],
     ["Z（2WD）", 5, "ハイブリッド", 178, 1680, 22.4, 486.6, 4740],
     ["G（2WD）", 5, "ハイブリッド", 178, 1650, 22.7, 439.7, 4740],
   ] },
-  { maker: "トヨタ", model: "カローラツーリング", body: "ワゴン", gen: "210系", release: "2019-09", width: 1745, height: 1460, wheelbase: 2640, clearance: 130, drive: "FF", rows: [
+  { maker: "トヨタ", model: "カローラツーリング", body: "ワゴン", gen: "210系", release: "2019-09", width: 1745, height: 1460, wheelbase: 2640, clearance: 130, drive: "FF", specVersion: "2026年5月版", rows: [
     ["W×B（2WD）", 5, "ハイブリッド", 98, 1390, 26.7, 317.9, 4495],
     ["G（2WD）", 5, "ハイブリッド", 98, 1370, 28.8, 281.3, 4495],
     ["X（2WD）", 5, "ハイブリッド", 98, 1350, 28.4, 244.8, 4495],
   ] },
-  { maker: "トヨタ", model: "RAV4", body: "SUV", gen: "50系", release: "2019-04", width: 1855, height: 1680, wheelbase: 2690, clearance: 190, drive: "4WD", rows: [
+  { maker: "トヨタ", model: "RAV4", body: "SUV", gen: "50系", release: "2019-04", width: 1855, height: 1680, wheelbase: 2690, clearance: 190, drive: "4WD", specVersion: "2026年11月版", rows: [
     ["Z（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1720, 22.5, 495.0, 4600],
     ["Adventure（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1710, 22.9, 455.0, 4620, { width: 1880 }],
     ["Z（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1980, 22.2, 605.0, 4600, { height: 1685, clearance: 195 }],
     ["GR SPORT（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1990, 21.5, 635.0, 4645, { width: 1880, height: 1685, clearance: 195 }],
   ] },
-  { maker: "トヨタ", model: "ヤリスクロス", body: "SUV", gen: "10系", release: "2020-08", width: 1765, height: 1590, wheelbase: 2560, clearance: 170, drive: "FF", rows: [
+  { maker: "トヨタ", model: "ヤリスクロス", body: "SUV", gen: "10系", release: "2020-08", width: 1765, height: 1590, wheelbase: 2560, clearance: 170, drive: "FF", specVersion: "2026年8月版", rows: [
     ["Z“Adventure”（ハイブリッド車・2WD）", 5, "ハイブリッド", 91, 1200, 27.8, 310.8, 4200],
     ["Z（ハイブリッド車・2WD）", 5, "ハイブリッド", 91, 1200, 27.8, 299.2, 4180],
     ["G（ハイブリッド車・2WD）", 5, "ハイブリッド", 91, 1170, 30.2, 271.3, 4180],
@@ -196,7 +203,7 @@ for (const c of OTHER_TOYOTA) {
   for (const [name, seats, fuel, power, weight, kmpl, newPrice, length, over] of c.rows) {
     addGrade(c.maker, c.model, c.body, c.gen, c.release, name, {
       length, width: over?.width ?? c.width, height: over?.height ?? c.height, seats, cargo: null, drive: c.drive, accel: null, kmpl, newPrice,
-      fuel, power, weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official",
+      fuel, power, weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official", sourceNote: officialNote(c.model, c.specVersion),
     });
   }
 }
