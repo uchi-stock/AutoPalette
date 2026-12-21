@@ -1,4 +1,8 @@
-name: Deploy
+name: CD
+# スマホのActions一覧で、何のCDか分かるように、コミットメッセージを出す
+run-name: >-
+  CD (${{ github.event_name == 'workflow_dispatch' && 'manual' || 'push' }})
+  ${{ github.event.head_commit.message }}
 
 on:
   push:
@@ -10,10 +14,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: cd-deploy
   cancel-in-progress: false
 
 jobs:
+  # semantic-releaseでバージョンを決め、タグとGitHub Releaseを作る（標準のCD）
+  release:
+    name: "リリース"
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-cd.yml@v2.220.0
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      enable_shared_release_config: true
+    secrets:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+
   # 旧URL（GitHub Pages）は、新URL（CloudFront）への案内ページに差し替えた（#37）
   deploy:
     name: "旧URL（GitHub Pages）を新URLへの案内ページにする"
@@ -48,6 +64,8 @@ jobs:
   # --- S3 + CloudFrontへの配信（#37） ---
   infra:
     name: "配信基盤（S3・CloudFront）を整える"
+    needs: release
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
