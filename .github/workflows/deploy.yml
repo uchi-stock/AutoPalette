@@ -14,12 +14,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 旧URL（GitHub Pages）は、新URL（CloudFront）への案内ページに差し替えた（#37）
   deploy:
-    name: "GitHub Pagesへ配信"
+    name: "旧URL（GitHub Pages）を新URLへの案内ページにする"
+    needs: infra
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page-url }}
+      url: ${{ steps.pages.outputs.page_url }}
     permissions:
       contents: read
       pages: write
@@ -28,14 +30,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - id: pages
-        uses: bamiyanapp/dev-standards/.github/actions/deploy-github-pages@v2.220.0
+      - name: 案内ページを作る
+        uses: bamiyanapp/dev-standards/.github/actions/github-pages-migration-page@v2.220.0
         with:
-          working-directory: frontend
-          node-version: "24"
-          artifact-path: frontend/dist
+          product-name: "AutoPalette"
+          output-directory: migration-page
+      - name: 案内先を新URLにする
+        env:
+          NEW_URL: ${{ needs.infra.outputs.url }}/
+        run: sed -i "s|__NEW_URL__|${NEW_URL}|g" migration-page/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: migration-page
+      - id: pages
+        uses: actions/deploy-pages@v5
 
-  # --- S3 + CloudFrontへの配信（#37）。移行の確認が済むまで、上のGitHub Pagesと並行して動かす ---
+  # --- S3 + CloudFrontへの配信（#37） ---
   infra:
     name: "配信基盤（S3・CloudFront）を整える"
     runs-on: ubuntu-latest
