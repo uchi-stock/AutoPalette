@@ -40,8 +40,6 @@ export type Fuel = "ガソリン" | "ハイブリッド" | "ディーゼル" | "
 // 追加の諸元（rowsと同じ並び。概算のサンプル値）[燃料, 最高出力ps, 車両重量kg, ホイールベースmm, 最低地上高mm]
 type Extra = [Fuel, number, number, number, number];
 const extras: Extra[] = [
-  ["ガソリン", 171, 1580, 2690, 195],
-  ["ガソリン", 171, 1650, 2690, 200],
   ["ガソリン", 190, 1640, 2700, 210],
   ["ハイブリッド", 145, 1650, 2670, 220],
   ["ガソリン", 147, 1500, 2705, 205],
@@ -49,7 +47,6 @@ const extras: Extra[] = [
   ["ガソリン", 120, 1120, 2560, 170],
   ["ガソリン", 177, 1550, 2670, 145],
   ["ガソリン", 185, 1700, 2745, 213],
-  ["ハイブリッド", 98, 1380, 2640, 130],
   ["ガソリン", 150, 1750, 2890, 155],
   ["ハイブリッド", 136, 1800, 2870, 150],
   ["ガソリン", 118, 1330, 2740, 140],
@@ -62,8 +59,6 @@ const extras: Extra[] = [
 type Row = [string, string, string, string, Body, number, number, number, number, number, Grade["drive"], number, number, number, string];
 
 const rows: Row[] = [
-  ["トヨタ", "ハリアー", "80系", "Z 2.0", "SUV", 4740, 1855, 1660, 5, 409, "FF", 10.5, 14.7, 380, "2020-06"],
-  ["トヨタ", "RAV4", "50系", "アドベンチャー 2.0", "SUV", 4610, 1865, 1690, 5, 580, "4WD", 10.5, 14.0, 330, "2019-04"],
   ["マツダ", "CX-5", "KF", "25S Lパッケージ AWD", "SUV", 4545, 1840, 1690, 5, 505, "4WD", 9.5, 13.0, 330, "2017-02"],
   ["スバル", "フォレスター", "SK", "アドバンス", "SUV", 4640, 1815, 1715, 5, 520, "4WD", 10.5, 14.0, 310, "2018-07"],
   ["日産", "エクストレイル", "T32", "20X", "SUV", 4690, 1820, 1740, 5, 565, "4WD", 11.0, 14.7, 300, "2013-12"],
@@ -71,7 +66,6 @@ const rows: Row[] = [
   ["トヨタ", "ヤリスクロス", "10系", "Z", "SUV", 4180, 1765, 1590, 5, 390, "FF", 11.0, 20.0, 260, "2020-08"],
   ["スバル", "レヴォーグ", "VN", "GT-H", "ワゴン", 4755, 1795, 1500, 5, 561, "4WD", 7.5, 13.6, 400, "2020-10"],
   ["スバル", "アウトバック", "BT", "X-BREAK", "ワゴン", 4870, 1875, 1675, 5, 561, "4WD", 9.0, 13.0, 420, "2021-10"],
-  ["トヨタ", "カローラツーリング", "210系", "W×B", "ワゴン", 4495, 1745, 1460, 5, 392, "FF", 10.5, 17.6, 300, "2019-09"],
   ["ホンダ", "ステップワゴン", "RP", "スパーダ", "ミニバン", 4830, 1750, 1840, 7, 300, "FF", 10.0, 15.0, 340, "2022-05"],
   ["日産", "セレナ", "C28", "e-POWER ハイウェイスターV", "ミニバン", 4690, 1695, 1870, 8, 300, "FF", 9.0, 18.0, 330, "2022-11"],
   ["ホンダ", "フリード", "GB5", "G", "ミニバン", 4265, 1695, 1710, 6, 300, "FF", 11.5, 17.0, 250, "2016-09"],
@@ -148,8 +142,8 @@ for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
 
 // 他のトヨタ車の公式の行（2WDのみ。E-Four・4WDは未収録）。諸元表PDFの値と、公式サイトの税込価格を転記。
 // 荷室容量・0-100km/h加速は諸元表に無いためnull。発売年月は世代の発売時期（諸元表の記載ではない）。
-// [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L, メーカー希望小売価格(税込・万円), 全長mm]
-type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; rows: [string, number, Fuel, number, number, number, number, number][] };
+// [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L, メーカー希望小売価格(税込・万円), 全長mm, (グレードごとに違う全幅・全高・最低地上高)]
+type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number }>?][] };
 const OTHER_TOYOTA: OfficialCar[] = [
   { maker: "トヨタ", model: "アクア", body: "ハッチバック", gen: "10系", release: "2021-07", width: 1695, height: 1485, wheelbase: 2600, clearance: 140, drive: "FF", rows: [
     ["Z（2WD）", 5, "ハイブリッド", 91, 1150, 33.6, 285.8, 4080],
@@ -170,12 +164,28 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["SZ 6速MT", 4, "ガソリン", 235, 1270, 12.0, 319.5, 4265],
     ["RC 6速MT", 4, "ガソリン", 235, 1270, 12.0, 293.6, 4265],
   ] },
+  { maker: "トヨタ", model: "ハリアー", body: "SUV", gen: "80系", release: "2020-06", width: 1855, height: 1660, wheelbase: 2690, clearance: 190, drive: "FF", rows: [
+    ["Z“Leather Package”（2WD）", 5, "ハイブリッド", 178, 1690, 22.4, 518.7, 4740],
+    ["Z（2WD）", 5, "ハイブリッド", 178, 1680, 22.4, 486.6, 4740],
+    ["G（2WD）", 5, "ハイブリッド", 178, 1650, 22.7, 439.7, 4740],
+  ] },
+  { maker: "トヨタ", model: "カローラツーリング", body: "ワゴン", gen: "210系", release: "2019-09", width: 1745, height: 1460, wheelbase: 2640, clearance: 130, drive: "FF", rows: [
+    ["W×B（2WD）", 5, "ハイブリッド", 98, 1390, 26.7, 317.9, 4495],
+    ["G（2WD）", 5, "ハイブリッド", 98, 1370, 28.8, 281.3, 4495],
+    ["X（2WD）", 5, "ハイブリッド", 98, 1350, 28.4, 244.8, 4495],
+  ] },
+  { maker: "トヨタ", model: "RAV4", body: "SUV", gen: "50系", release: "2019-04", width: 1855, height: 1680, wheelbase: 2690, clearance: 190, drive: "4WD", rows: [
+    ["Z（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1720, 22.5, 495.0, 4600],
+    ["Adventure（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1710, 22.9, 455.0, 4620, { width: 1880 }],
+    ["Z（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1980, 22.2, 605.0, 4600, { height: 1685, clearance: 195 }],
+    ["GR SPORT（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1990, 21.5, 635.0, 4645, { width: 1880, height: 1685, clearance: 195 }],
+  ] },
 ];
 for (const c of OTHER_TOYOTA) {
-  for (const [name, seats, fuel, power, weight, kmpl, newPrice, length] of c.rows) {
+  for (const [name, seats, fuel, power, weight, kmpl, newPrice, length, over] of c.rows) {
     addGrade(c.maker, c.model, c.body, c.gen, c.release, name, {
-      length, width: c.width, height: c.height, seats, cargo: null, drive: c.drive, accel: null, kmpl, newPrice,
-      fuel, power, weight, wheelbase: c.wheelbase, clearance: c.clearance, source: "official", priceSource: "official",
+      length, width: over?.width ?? c.width, height: over?.height ?? c.height, seats, cargo: null, drive: c.drive, accel: null, kmpl, newPrice,
+      fuel, power, weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official",
     });
   }
 }

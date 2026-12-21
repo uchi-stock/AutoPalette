@@ -31,7 +31,7 @@ describe("車両マスタの階層", () => {
     const official = GRADES.filter((g) => g.source === "official");
     expect(official.length).toBeGreaterThan(0);
     for (const g of official) {
-      expect(["シエンタ", "アクア", "ヴォクシー", "GR86"]).toContain(g.model);
+      expect(["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4"]).toContain(g.model);
       expect(g.accel).toBeNull();
       expect(g.cargo).toBeNull();
       expect(g.newPrice).toBeGreaterThan(200); // 万円（シエンタXガソリン5人乗りが約214.6万円〜）
@@ -43,10 +43,20 @@ describe("車両マスタの階層", () => {
     expect(GRADES.every((g) => g.source === "sample" || g.source === "official")).toBe(true);
   });
 
-  it("公式の行は、シエンタ12・アクア5・ヴォクシー3・GR86 5の25行で、サンプルの行とは重ならない", () => {
+  it("公式の行は、シエンタ12・アクア5・ヴォクシー3・GR86 5・ハリアー3・カローラツーリング3・RAV4 4の35行で、サンプルの行とは重ならない", () => {
+    const models = ["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4"];
     const count = (m: string, src: string) => GRADES.filter((g) => g.model === m && g.source === src).length;
-    expect([count("シエンタ", "official"), count("アクア", "official"), count("ヴォクシー", "official"), count("GR86", "official")]).toEqual([12, 5, 3, 5]);
-    expect([count("アクア", "sample"), count("ヴォクシー", "sample"), count("GR86", "sample")]).toEqual([0, 0, 0]);
+    expect(models.map((m) => count(m, "official"))).toEqual([12, 5, 3, 5, 3, 3, 4]);
+    expect(models.slice(1).map((m) => count(m, "sample"))).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+
+  it("RAV4の公式の行は、E-Four（4WD）で、PHVは車両重量・全高・最低地上高がハイブリッド車と違う", () => {
+    const rav4 = GRADES.filter((g) => g.model === "RAV4");
+    expect(rav4.every((g) => g.drive === "4WD")).toBe(true);
+    const phv = rav4.find((g) => g.grade.startsWith("Z（プラグイン"))!;
+    const hv = rav4.find((g) => g.grade.startsWith("Z（ハイブリッド"))!;
+    expect([phv.weight, phv.height, phv.clearance]).toEqual([1980, 1685, 195]);
+    expect([hv.weight, hv.height, hv.clearance]).toEqual([1720, 1680, 190]);
   });
 
   it("GR86の公式の行は、後輪駆動・定員4・出力235psで、MTとATの燃費の差が出ている", () => {

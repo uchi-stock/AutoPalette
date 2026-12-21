@@ -206,7 +206,7 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
       </label>
       <label className="field">
         <span>掲載の車名・グレード表記（自動で候補を出します）</span>
-        <input value={sourceText} onChange={(e) => { setSourceText(e.target.value); setChosen(null); }} placeholder="例: トヨタ ハリアー Z 2.0" aria-label="掲載の表記" />
+        <input value={sourceText} onChange={(e) => { setSourceText(e.target.value); setChosen(null); }} placeholder="例: トヨタ ハリアー Z（2WD）" aria-label="掲載の表記" />
       </label>
       {candidates.length > 0 && (
         <ul className="list">
