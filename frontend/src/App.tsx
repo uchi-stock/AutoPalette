@@ -355,8 +355,10 @@ function CompareTab({ listings, conditions }: { listings: Listing[]; conditions:
     ["希望条件との合致", (_, g) => {
       const checks = evaluate(g, conditions);
       if (checks.length === 0) return "条件未設定";
-      const ng = checks.filter((c) => !c.ok).map((c) => c.label);
-      return `${checks.length - ng.length}/${checks.length}${ng.length > 0 ? `（不足: ${ng.join("、")}）` : ""}`;
+      const known = checks.filter((c) => !c.unknown);
+      const ng = known.filter((c) => !c.ok).map((c) => c.label);
+      const unk = checks.filter((c) => c.unknown).map((c) => c.label);
+      return `${known.length - ng.length}/${known.length}${ng.length > 0 ? `（不足: ${ng.join("、")}）` : ""}${unk.length > 0 ? `（不明: ${unk.join("、")}）` : ""}`;
     }],
     ["同車種の登録平均との差", (l) => {
       const d = priceDiffFromPeers(l, listings);
