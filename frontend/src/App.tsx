@@ -1,3 +1,4 @@
+import { formatBuildTime } from "./formatBuildTime";
 import { useEffect, useState } from "react";
 import { parseQuery } from "./nl";
 import { BODIES, GRADES, SOURCE_NOTE, gradeLabel, type Grade } from "./data";
@@ -17,8 +18,8 @@ function NumField(props: { label: string; unit: string; value: number | null; on
   return (
     <label className="field">
       <span>{props.label}</span>
-      <span className="row">
-        <input
+      <span className="inline">
+        <input className="form-control"
           inputMode="decimal"
           value={props.value ?? ""}
           onChange={(e) => props.onChange(num(e.target.value))}
@@ -43,12 +44,12 @@ function MakerIcon({ name }: { name: string }) {
 
 function GradeCard({ g, why }: { g: Grade; why: string[] }) {
   return (
-    <li className="card">
+    <li className="card card-body">
       <strong>
         <MakerIcon name={g.maker} />
         {gradeLabel(g)}
       </strong>
-      {why.length > 0 && <div className="why">合致: {why.join(" / ")}</div>}
+      {why.length > 0 && <div className="small text-success">合致: {why.join(" / ")}</div>}
       <div className="specs">
         {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo === null ? "—" : `${g.cargo}L`}
         <br />
@@ -58,7 +59,7 @@ function GradeCard({ g, why }: { g: Grade; why: string[] }) {
         <br />
         新車 {g.newPrice === null ? "—" : g.priceSource === "official" ? `${g.newPrice}万円` : `約${g.newPrice}万円`}・発売 {g.release}
         <br />
-        <span className="src">{g.sourceNote ?? SOURCE_NOTE[g.source]}</span>
+        <span className="small text-body-secondary">{g.sourceNote ?? SOURCE_NOTE[g.source]}</span>
       </div>
     </li>
   );
@@ -77,28 +78,28 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
   };
   return (
     <section>
-      <div className="row">
-        <input
+      <div className="inline">
+        <input className="form-control"
           value={text}
           onChange={(e) => setText(e.target.value)}
           aria-label="ひとことで探す"
           placeholder="例: 家族4人でキャンプ、3〜5年落ち、予算300万"
         />
-        <button disabled={text.trim() === ""} onClick={applyText}>
+        <button className="btn btn-outline-secondary btn-sm" disabled={text.trim() === ""} onClick={applyText}>
           条件にする
         </button>
       </div>
       {notes !== null && (
-        <p className="note">{notes.length > 0 ? `読み取った条件: ${notes.join(" / ")}` : "読み取れる条件がありませんでした。下の用途ボタンや入力欄を使ってください。"}</p>
+        <p className="small text-body-secondary mb-1">{notes.length > 0 ? `読み取った条件: ${notes.join(" / ")}` : "読み取れる条件がありませんでした。下の用途ボタンや入力欄を使ってください。"}</p>
       )}
-      <p className="note">用途を選ぶと条件が入ります（重ねて選べます）。</p>
+      <p className="small text-body-secondary mb-1">用途を選ぶと条件が入ります（重ねて選べます）。</p>
       <div className="chips">
         {PRESETS.map((p) => (
-          <button key={p.label} className="chip" title={p.hint} onClick={() => setC(applyPreset(c, p))}>
+          <button key={p.label} className="btn btn-sm btn-outline-primary rounded-pill" title={p.hint} onClick={() => setC(applyPreset(c, p))}>
             {p.label}
           </button>
         ))}
-        <button className="chip" onClick={() => setC(EMPTY_CONDITIONS)}>
+        <button className="btn btn-sm btn-outline-secondary rounded-pill" onClick={() => setC(EMPTY_CONDITIONS)}>
           条件をクリア
         </button>
       </div>
@@ -112,7 +113,7 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
         <NumField label="中古の予算（以下・概算）" unit="万円" value={c.maxUsedPrice} onChange={(v) => setC({ ...c, maxUsedPrice: v })} />
         <label>
           中古の年数
-          <select value={c.usedAge} onChange={(e) => setC({ ...c, usedAge: Number(e.target.value) })}>
+          <select className="form-select" value={c.usedAge} onChange={(e) => setC({ ...c, usedAge: Number(e.target.value) })}>
             {USED_AGES.map((a) => (
               <option key={a} value={a}>
                 {a}年落ち
@@ -123,7 +124,7 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
         <NumField label="発売年（以降）" unit="年" value={c.minReleaseYear} onChange={(v) => setC({ ...c, minReleaseYear: v })} />
         <label>
           並び順
-          <select value={c.sort} onChange={(e) => setC({ ...c, sort: e.target.value as SortKey })}>
+          <select className="form-select" value={c.sort} onChange={(e) => setC({ ...c, sort: e.target.value as SortKey })}>
             {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
               <option key={k} value={k}>
                 {SORT_LABELS[k]}
@@ -134,13 +135,13 @@ function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) => void }
       </div>
       <div className="chips">
         {BODIES.map((b) => (
-          <label key={b} className={c.bodies.includes(b) ? "chip on" : "chip"}>
-            <input type="checkbox" checked={c.bodies.includes(b)} onChange={() => toggleBody(b)} />
+          <label key={b} className={c.bodies.includes(b) ? "chip btn btn-sm btn-primary rounded-pill" : "chip btn btn-sm btn-outline-primary rounded-pill"}>
+            <input className="form-check-input m-0" type="checkbox" checked={c.bodies.includes(b)} onChange={() => toggleBody(b)} />
             {b}
           </label>
         ))}
       </div>
-      <p className="count">{results.length}件が条件に合います（全{GRADES.length}グレード）</p>
+      <p className="fw-semibold">{results.length}件が条件に合います（全{GRADES.length}グレード）</p>
       <ul className="list">
         {results.map((g) => (
           <GradeCard key={g.id} g={g} why={reasons(g, c)} />
@@ -156,9 +157,9 @@ function PriceEditor(props: { listing: Listing; onChange: (l: Listing) => void }
   return (
     <div className="specs">
       価格履歴: {l.priceHistory.map((p) => `${p.price}万`).join(" → ") || "なし"}・掲載{daysListed(l, new Date().toISOString())}日
-      <div className="row">
-        <input inputMode="decimal" value={v ?? ""} onChange={(e) => setV(num(e.target.value))} aria-label="新しい価格" placeholder="新しい価格(万円)" />
-        <button
+      <div className="inline">
+        <input className="form-control" inputMode="decimal" value={v ?? ""} onChange={(e) => setV(num(e.target.value))} aria-label="新しい価格" placeholder="新しい価格(万円)" />
+        <button className="btn btn-outline-secondary btn-sm"
           disabled={v === null}
           onClick={() => {
             if (v !== null) props.onChange(updatePrice(l, v, new Date().toISOString()));
@@ -199,21 +200,21 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
   };
   return (
     <section>
-      <p className="note">気になる中古車の情報を入力して登録します（MVPではURLの自動解析はせず手入力です）。</p>
+      <p className="small text-body-secondary mb-1">気になる中古車の情報を入力して登録します（MVPではURLの自動解析はせず手入力です）。</p>
       <label className="field">
         <span>掲載URL（任意）</span>
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="掲載URL" />
+        <input className="form-control" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="掲載URL" />
       </label>
       <label className="field">
         <span>掲載の車名・グレード表記（自動で候補を出します）</span>
-        <input value={sourceText} onChange={(e) => { setSourceText(e.target.value); setChosen(null); }} placeholder="例: トヨタ ハリアー Z（2WD）" aria-label="掲載の表記" />
+        <input className="form-control" value={sourceText} onChange={(e) => { setSourceText(e.target.value); setChosen(null); }} placeholder="例: トヨタ ハリアー Z（2WD）" aria-label="掲載の表記" />
       </label>
       {candidates.length > 0 && (
         <ul className="list">
           {candidates.map((m) => (
             <li key={m.grade.id}>
-              <label className="card pick">
-                <input type="radio" name="cand" checked={effectiveId === m.grade.id} onChange={() => setChosen(m.grade.id)} />
+              <label className="card card-body flex-row align-items-center gap-2 pick">
+                <input className="form-check-input m-0" type="radio" name="cand" checked={effectiveId === m.grade.id} onChange={() => setChosen(m.grade.id)} />
                 <span>
                   {gradeLabel(m.grade)}（確信度{Math.round(m.confidence * 100)}%）
                 </span>
@@ -222,10 +223,10 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
           ))}
         </ul>
       )}
-      {sourceText.trim() !== "" && candidates.length === 0 && <p className="note">候補が見つかりません。下のリストから選んでください。</p>}
+      {sourceText.trim() !== "" && candidates.length === 0 && <p className="small text-body-secondary mb-1">候補が見つかりません。下のリストから選んでください。</p>}
       <label className="field">
         <span>グレード（候補がない場合はここから選ぶ）</span>
-        <select value={effectiveId} onChange={(e) => { setGradeId(e.target.value); setChosen(e.target.value); }} aria-label="グレード">
+        <select className="form-select" value={effectiveId} onChange={(e) => { setGradeId(e.target.value); setChosen(e.target.value); }} aria-label="グレード">
           {GRADES.map((g) => (
             <option key={g.id} value={g.id}>
               {gradeLabel(g)}
@@ -241,34 +242,34 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
       <div className="grid">
         <label className="field">
           <span>車検有効期限</span>
-          <input type="month" value={inspection} onChange={(e) => setInspection(e.target.value)} aria-label="車検有効期限" />
+          <input className="form-control" type="month" value={inspection} onChange={(e) => setInspection(e.target.value)} aria-label="車検有効期限" />
         </label>
         <label className="field">
           <span>掲載日</span>
-          <input type="date" value={listedAt} onChange={(e) => setListedAt(e.target.value)} aria-label="掲載日" />
+          <input className="form-control" type="date" value={listedAt} onChange={(e) => setListedAt(e.target.value)} aria-label="掲載日" />
         </label>
       </div>
       <label className="field">
         <span>販売店所在地</span>
-        <input value={location} onChange={(e) => setLocation(e.target.value)} aria-label="販売店所在地" />
+        <input className="form-control" value={location} onChange={(e) => setLocation(e.target.value)} aria-label="販売店所在地" />
       </label>
       <div className="chips">
-        <label className={repaired ? "chip on" : "chip"}>
-          <input type="checkbox" checked={repaired} onChange={(e) => setRepaired(e.target.checked)} />
+        <label className={repaired ? "chip btn btn-sm btn-primary rounded-pill" : "chip btn btn-sm btn-outline-primary rounded-pill"}>
+          <input className="form-check-input m-0" type="checkbox" checked={repaired} onChange={(e) => setRepaired(e.target.checked)} />
           修復歴あり
         </label>
-        <label className={warranty ? "chip on" : "chip"}>
-          <input type="checkbox" checked={warranty} onChange={(e) => setWarranty(e.target.checked)} />
+        <label className={warranty ? "chip btn btn-sm btn-primary rounded-pill" : "chip btn btn-sm btn-outline-primary rounded-pill"}>
+          <input className="form-check-input m-0" type="checkbox" checked={warranty} onChange={(e) => setWarranty(e.target.checked)} />
           保証あり
         </label>
       </div>
-      <button className="primary" disabled={!ready} onClick={add}>
+      <button className="btn btn-primary" disabled={!ready} onClick={add}>
         登録する
       </button>
-      <h2>登録済み（{props.listings.length}台）</h2>
+      <h2 className="h6 mt-4">登録済み（{props.listings.length}台）</h2>
       <ul className="list">
         {props.listings.map((l) => (
-          <li key={l.id} className="card">
+          <li key={l.id} className="card card-body">
             <strong>
               <MakerIcon name={gradeById(l.gradeId).maker} />
               {gradeLabel(gradeById(l.gradeId))}
@@ -298,7 +299,7 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
               listing={l}
               onChange={(next) => props.setListings(props.listings.map((x) => (x.id === l.id ? next : x)))}
             />
-            <button
+            <button className="btn btn-outline-secondary btn-sm"
               onClick={() =>
                 props.setListings(
                   props.listings.map((x) => (x.id === l.id ? setStatus(x, l.status === "掲載中" ? "掲載終了" : "掲載中", new Date().toISOString()) : x)),
@@ -307,7 +308,7 @@ function RegisterTab(props: { listings: Listing[]; setListings: (l: Listing[]) =
             >
               {l.status === "掲載中" ? "掲載終了にする" : "掲載中に戻す"}
             </button>{" "}
-            <button onClick={() => props.setListings(props.listings.filter((x) => x.id !== l.id))}>削除</button>
+            <button className="btn btn-outline-secondary btn-sm" onClick={() => props.setListings(props.listings.filter((x) => x.id !== l.id))}>削除</button>
           </li>
         ))}
       </ul>
@@ -326,19 +327,19 @@ function ImportTab(props: { listings: Listing[]; setListings: (l: Listing[]) => 
   };
   return (
     <section>
-      <p className="note">販売店の在庫CSVを貼り付けるか、ファイルを選びます。1行目は見出しです。</p>
-      <p className="note">見出し: {CSV_HEADERS.join("、")}（表記・価格・走行距離・年式は必須）</p>
-      <input type="file" accept=".csv,text/csv" aria-label="CSVファイル" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={CSV_SAMPLE} aria-label="CSV" />
-      <button className="primary" disabled={text.trim() === ""} onClick={run}>
+      <p className="small text-body-secondary mb-1">販売店の在庫CSVを貼り付けるか、ファイルを選びます。1行目は見出しです。</p>
+      <p className="small text-body-secondary mb-1">見出し: {CSV_HEADERS.join("、")}（表記・価格・走行距離・年式は必須）</p>
+      <input className="form-control" type="file" accept=".csv,text/csv" aria-label="CSVファイル" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
+      <textarea className="form-control my-2" value={text} onChange={(e) => setText(e.target.value)} rows={6} placeholder={CSV_SAMPLE} aria-label="CSV" />
+      <button className="btn btn-primary" disabled={text.trim() === ""} onClick={run}>
         取り込む
       </button>{" "}
-      <button onClick={() => setText(CSV_SAMPLE)}>サンプルを入れる</button>
+      <button className="btn btn-outline-secondary btn-sm" onClick={() => setText(CSV_SAMPLE)}>サンプルを入れる</button>
       {msg && (
-        <div className="note">
+        <div className="small text-body-secondary mb-1">
           <p>{msg.ok}件を取り込みました。</p>
           {msg.errors.map((e) => (
-            <p key={e} className="err">{e}</p>
+            <p key={e} className="small text-danger mb-1">{e}</p>
           ))}
         </div>
       )}
@@ -388,15 +389,15 @@ function CompareTab({ listings, conditions }: { listings: Listing[]; conditions:
     ["新車価格", (_, g) => (g.newPrice === null ? "—" : `約${g.newPrice}万円`)],
     ["発売日", (_, g) => g.release],
   ];
-  if (listings.length === 0) return <p className="note">先に「登録」タブで中古車を登録してください。</p>;
+  if (listings.length === 0) return <p className="small text-body-secondary mb-1">先に「登録」タブで中古車を登録してください。</p>;
   return (
     <section>
-      <p className="note">比較したい車両を選んでください（複数可）。「探す」で入れた条件との合致も表示します。</p>
+      <p className="small text-body-secondary mb-1">比較したい車両を選んでください（複数可）。「探す」で入れた条件との合致も表示します。</p>
       <ul className="list">
         {listings.map((l) => (
           <li key={l.id}>
-            <label className="card pick">
-              <input type="checkbox" checked={picked.includes(l.id)} onChange={() => toggle(l.id)} />
+            <label className="card card-body flex-row align-items-center gap-2 pick">
+              <input className="form-check-input m-0" type="checkbox" checked={picked.includes(l.id)} onChange={() => toggle(l.id)} />
               <span>
                 {gradeLabel(gradeById(l.gradeId))}（{l.price}万円）
               </span>
@@ -406,7 +407,7 @@ function CompareTab({ listings, conditions }: { listings: Listing[]; conditions:
       </ul>
       {chosen.length >= 2 && (
         <div className="scroll">
-          <table>
+          <table className="table table-sm table-bordered align-middle mb-0">
             <thead>
               <tr>
                 <th></th>
@@ -448,11 +449,11 @@ export function App() {
   ];
   return (
     <main>
-      <h1>AutoPalette</h1>
-      <p className="note">車両データは、概算のサンプル値と、メーカー公式の諸元表から転記した値が混在します（出どころは各カードに表示）。「—」は諸元表に無い項目です。動作確認用のMVPです。</p>
-      <nav>
+      <h1 className="h4 my-1">AutoPalette</h1>
+      <p className="small text-body-secondary mb-1">車両データは、概算のサンプル値と、メーカー公式の諸元表から転記した値が混在します（出どころは各カードに表示）。「—」は諸元表に無い項目です。動作確認用のMVPです。</p>
+      <nav className="d-flex flex-wrap gap-1 my-2">
         {tabs.map(([k, label]) => (
-          <button key={k} className={tab === k ? "tab on" : "tab"} onClick={() => setTab(k)}>
+          <button key={k} className={tab === k ? "btn btn-primary flex-fill" : "btn btn-outline-secondary flex-fill"} onClick={() => setTab(k)}>
             {label}
           </button>
         ))}
@@ -461,6 +462,9 @@ export function App() {
       {tab === "register" && <RegisterTab listings={listings} setListings={setListings} />}
       {tab === "compare" && <CompareTab listings={listings} conditions={conditions} />}
       {tab === "import" && <ImportTab listings={listings} setListings={setListings} />}
+      <footer className="small text-body-secondary text-center my-4">
+        v{__APP_VERSION__} / 更新日時: {formatBuildTime(__APP_BUILD_TIME__)}
+      </footer>
     </main>
   );
 }
