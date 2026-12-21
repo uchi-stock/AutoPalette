@@ -198,6 +198,18 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["X（ガソリン車・2WD）", 5, "ガソリン", 120, 1110, 18.9, 212.6, 4180],
     ["GR SPORT（ガソリン車・2WD）", 5, "ガソリン", 120, 1130, 17.6, 279.0, 4185, { height: 1580, clearance: 160 }],
   ] },
+  { maker: "トヨタ", model: "プリウス", body: "ハッチバック", gen: "60系", release: "2023-01", width: 1780, height: 1430, wheelbase: 2750, clearance: 150, drive: "FF", specVersion: "2026年10月版", rows: [
+    ["Z（プラグインハイブリッド車・2WD）", 5, "ハイブリッド", 154, 1570, 25.9, 464.53, 4600],
+    ["G（プラグインハイブリッド車・2WD）", 5, "ハイブリッド", 154, 1560, 25.9, 388.41, 4600],
+    ["Z（ハイブリッド車・2WD）", 5, "ハイブリッド", 155, 1420, 28.4, 399.85, 4600],
+    ["G（ハイブリッド車・2WD）", 5, "ハイブリッド", 155, 1400, 28.4, 332.42, 4600],
+    ["U（ハイブリッド車・2WD）", 5, "ハイブリッド", 98, 1360, 32.6, 301.62, 4600, { height: 1420, clearance: 145 }],
+    ["X（ハイブリッド車・2WD）", 5, "ハイブリッド", 98, 1360, 32.6, 279.62, 4600, { height: 1420, clearance: 145 }],
+  ] },
+  { maker: "トヨタ", model: "カローラクロス", body: "SUV", gen: "10系", release: "2021-09", width: 1825, height: 1620, wheelbase: 2640, clearance: 160, drive: "FF", specVersion: "2026年7月版", rows: [
+    ["Z（2WD）", 5, "ハイブリッド", 98, 1400, 26.4, 361.35, 4455],
+    ["S（2WD）", 5, "ハイブリッド", 98, 1370, 26.4, 298.1, 4455],
+  ] },
 ];
 for (const c of OTHER_TOYOTA) {
   for (const [name, seats, fuel, power, weight, kmpl, newPrice, length, over] of c.rows) {
