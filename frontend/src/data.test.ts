@@ -31,10 +31,10 @@ describe("車両マスタの階層", () => {
     const official = GRADES.filter((g) => g.source === "official");
     expect(official.length).toBeGreaterThan(0);
     for (const g of official) {
-      expect(["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス"]).toContain(g.model);
+      expect(["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー"]).toContain(g.model);
       expect(g.accel).toBeNull();
       expect(g.cargo).toBeNull();
-      expect(g.newPrice).toBeGreaterThan(200); // 万円（シエンタXガソリン5人乗りが約214.6万円〜）
+      expect(g.newPrice).toBeGreaterThan(100); // 万円（ルーミーGが約199.0万円〜。円のまま入れた誤りを検知する下限）
       expect(g.priceSource).toBe("official");
     }
   });
@@ -49,11 +49,11 @@ describe("車両マスタの階層", () => {
     expect([hc("U"), hc("X"), hc("Z（ハイブ"), hc("G（ハイブ")]).toEqual([[1420, 145], [1420, 145], [1430, 150], [1430, 150]]);
   });
 
-  it("公式の行は、シエンタ12・アクア5・ヴォクシー3・GR86 5・ハリアー3・カローラツーリング3・RAV4 4・ヤリスクロス11・プリウス6・カローラクロス2の54行で、サンプルの行とは重ならない", () => {
-    const models = ["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス"];
+  it("公式の行は、シエンタ12・アクア5・ヴォクシー3・GR86 5・ハリアー3・カローラツーリング3・RAV4 4・ヤリスクロス11・プリウス6・カローラクロス2・ノア5・ルーミー4の63行で、サンプルの行とは重ならない", () => {
+    const models = ["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー"];
     const count = (m: string, src: string) => GRADES.filter((g) => g.model === m && g.source === src).length;
-    expect(models.map((m) => count(m, "official"))).toEqual([12, 5, 3, 5, 3, 3, 4, 11, 6, 2]);
-    expect(models.slice(1).map((m) => count(m, "sample"))).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(models.map((m) => count(m, "official"))).toEqual([12, 5, 3, 5, 3, 3, 4, 11, 6, 2, 5, 4]);
+    expect(models.slice(1).map((m) => count(m, "sample"))).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
   it("RAV4の公式の行は、E-Four（4WD）で、PHVは車両重量・全高・最低地上高がハイブリッド車と違う", () => {
