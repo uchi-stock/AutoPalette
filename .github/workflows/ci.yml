@@ -18,7 +18,7 @@ jobs:
     name: "CI"
     uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.220.1
     with:
-      self_ref: v2.220.0
+      self_ref: v2.220.1
       # backendを持たないため、packages形式（frontendのみ）で実行する
       packages: '[{"dir":"frontend","build":true}]'
     secrets:
