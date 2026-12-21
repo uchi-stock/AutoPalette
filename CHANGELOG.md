@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/uchi-stock/AutoPalette/compare/v1.0.0...v1.1.0) (2026-12-21)
+
+
+### Features
+
+* ヤリスクロスを、トヨタ公式の諸元表・価格の行として追加する ([#55](https://github.com/uchi-stock/AutoPalette/issues/55)) ([b6bfab3](https://github.com/uchi-stock/AutoPalette/commit/b6bfab3a92e8d3e0dfeb1d0735e84afd315d6ffb)), closes [#3](https://github.com/uchi-stock/AutoPalette/issues/3) [#1](https://github.com/uchi-stock/AutoPalette/issues/1) [#5](https://github.com/uchi-stock/AutoPalette/issues/5) [#7](https://github.com/uchi-stock/AutoPalette/issues/7) [#9](https://github.com/uchi-stock/AutoPalette/issues/9) [#20](https://github.com/uchi-stock/AutoPalette/issues/20) [#11](https://github.com/uchi-stock/AutoPalette/issues/11) [#12](https://github.com/uchi-stock/AutoPalette/issues/12) [#17](https://github.com/uchi-stock/AutoPalette/issues/17) [#16](https://github.com/uchi-stock/AutoPalette/issues/16) [#18](https://github.com/uchi-stock/AutoPalette/issues/18) [#19](https://github.com/uchi-stock/AutoPalette/issues/19) [#21](https://github.com/uchi-stock/AutoPalette/issues/21) [#31](https://github.com/uchi-stock/AutoPalette/issues/31) [#14](https://github.com/uchi-stock/AutoPalette/issues/14) [#31](https://github.com/uchi-stock/AutoPalette/issues/31) [#31](https://github.com/uchi-stock/AutoPalette/issues/31) [#20](https://github.com/uchi-stock/AutoPalette/issues/20) [#37](https://github.com/uchi-stock/AutoPalette/issues/37) [#37](https://github.com/uchi-stock/AutoPalette/issues/37) [#14](https://github.com/uchi-stock/AutoPalette/issues/14) [#45](https://github.com/uchi-stock/AutoPalette/issues/45) [#45](https://github.com/uchi-stock/AutoPalette/issues/45) [#20](https://github.com/uchi-stock/AutoPalette/issues/20) [#45](https://github.com/uchi-stock/AutoPalette/issues/45) [#37](https://github.com/uchi-stock/AutoPalette/issues/37) [#38](https://github.com/uchi-stock/AutoPalette/issues/38) [#38](https://github.com/uchi-stock/AutoPalette/issues/38) [#38](https://github.com/uchi-stock/AutoPalette/issues/38) [#45](https://github.com/uchi-stock/AutoPalette/issues/45)
+
 # 1.0.0 (2026-12-21)
 
 
