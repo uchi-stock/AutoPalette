@@ -3,7 +3,7 @@ import { matchGrades } from "./matcher";
 
 describe("matchGrades", () => {
   it("車名・グレードが一致すれば、そのグレードが最上位で確信度が高い", () => {
-    const m = matchGrades("トヨタ ハリアー Z 2.0 80系");
+    const m = matchGrades("トヨタ ハリアー Z（2WD） 80系");
     expect(m[0].grade.model).toBe("ハリアー");
     expect(m[0].confidence).toBeGreaterThanOrEqual(0.9);
   });
