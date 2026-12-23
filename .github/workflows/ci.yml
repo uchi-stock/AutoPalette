@@ -20,6 +20,8 @@ jobs:
     with:
       self_ref: v2.220.1
       # backendを持たないため、packages形式（frontendのみ）で実行する
-      packages: '[{"dir":"frontend","build":true}]'
+      packages: '[{"dir":"frontend","build":true,"coverage_threshold":80}]'
+      # テストの無いソースファイルが、カバレッジの集計から消えた場合に、失敗にする
+      coverage_unmeasured_mode: fail
     secrets:
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
