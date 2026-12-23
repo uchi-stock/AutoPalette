@@ -26,5 +26,8 @@ jobs:
       # 複雑度・sonarjs・未使用変数・ファイルサイズのlintルールが、error重要度で有効であることを検査する
       enable_eslint_rules_check: true
       eslint_rules_check_mode: fail
+      # プロダクトコードの重複率が5%を超えたら失敗にする（開発共通標準の目標値）
+      enable_duplication_check: true
+      duplication_threshold: 5
     secrets:
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
