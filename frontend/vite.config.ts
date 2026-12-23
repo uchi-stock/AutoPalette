@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { loadEnv } from "vite";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 // 既定はGitHub Pagesのプロジェクトページ（/AutoPalette/）。
@@ -8,6 +8,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => ({
   base: loadEnv(mode, ".", "VITE_").VITE_BASE ?? "/AutoPalette/",
   plugins: [react()],
+  // E2Eのカバレッジ計測用。ふだんの配信用ビルドには、ソースマップを付けない
+  build: { sourcemap: loadEnv(mode, ".", "VITE_").VITE_SOURCEMAP === "1" },
   // トップページのバージョン・更新日時表示用（リポジトリ直下のpackage.jsonのversionを埋め込む）
   define: {
     __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8")).version),
@@ -15,6 +17,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: "jsdom",
+    // E2E（Playwright）のスペックは、vitestでは実行しない
+    exclude: [...configDefaults.exclude, "e2e/**"],
     setupFiles: ["./src/setupTests.ts"],
     coverage: {
       provider: "v8",

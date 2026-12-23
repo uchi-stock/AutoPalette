@@ -47,3 +47,6 @@ commit_msg*.txt
 # semantic-release: CI実行時にdev-standardsからコピーされる一時ファイル
 release-config.cjs
 # --- dev-standards managed: end ---
+
+# E2EのaxeによるA11y検査の結果（CIが生成する）
+e2e-axe-results/
