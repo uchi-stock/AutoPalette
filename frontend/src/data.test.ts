@@ -31,7 +31,7 @@ describe("車両マスタの階層", () => {
     const official = GRADES.filter((g) => g.source === "official");
     expect(official.length).toBeGreaterThan(0);
     for (const g of official) {
-      expect(["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー"]).toContain(g.model);
+      expect(["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー", "ライズ", "アルファード"]).toContain(g.model);
       expect(g.accel).toBeNull();
       expect(g.cargo).toBeNull();
       expect(g.newPrice).toBeGreaterThan(100); // 万円（ルーミーGが約199.0万円〜。円のまま入れた誤りを検知する下限）
@@ -63,11 +63,19 @@ describe("車両マスタの階層", () => {
     }
   });
 
-  it("公式の行は、2WD・E-Four・4WDを合わせて93行（シエンタ18・アクア9・ヴォクシー5・GR86 5・ハリアー6・カローラツーリング6・RAV4 4・ヤリスクロス11・プリウス10・カローラクロス4・ノア8・ルーミー7）で、サンプルの行とは重ならない", () => {
-    const models = ["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー"];
+  it("ライズの重量は、グレードの列の位置どおり（ガソリンG・Xは同じ欄）。アルファードのPHEVは全高1945・最低地上高155", () => {
+    const g = (m: string, n: string) => GRADES.find((x) => x.model === m && x.grade === n)!;
+    expect([g("ライズ", "G（ガソリン車・2WD）").weight, g("ライズ", "X（ガソリン車・2WD）").weight]).toEqual([970, 970]);
+    expect(g("ライズ", "Z（ガソリン車・4WD）")).toMatchObject({ drive: "4WD", weight: 1050 });
+    expect(g("アルファード", "Z（プラグインハイブリッド車・E-Four・6人乗り）")).toMatchObject({ drive: "4WD", weight: 2440, height: 1945, clearance: 155, seats: 6 });
+    expect(g("アルファード", "G（ハイブリッド車・2WD・8人乗り）").seats).toBe(8);
+  });
+
+  it("公式の行は、2WD・E-Four・4WDを合わせて113行（シエンタ18・アクア9・ヴォクシー5・GR86 5・ハリアー6・カローラツーリング6・RAV4 4・ヤリスクロス11・プリウス10・カローラクロス4・ノア8・ルーミー7・ライズ8・アルファード12）で、サンプルの行とは重ならない", () => {
+    const models = ["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー", "ライズ", "アルファード"];
     const count = (m: string, src: string) => GRADES.filter((g) => g.model === m && g.source === src).length;
-    expect(models.map((m) => count(m, "official"))).toEqual([18, 9, 5, 5, 6, 6, 4, 11, 10, 4, 8, 7]);
-    expect(models.slice(1).map((m) => count(m, "sample"))).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(models.map((m) => count(m, "official"))).toEqual([18, 9, 5, 5, 6, 6, 4, 11, 10, 4, 8, 7, 8, 12]);
+    expect(models.slice(1).map((m) => count(m, "sample"))).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
   it("RAV4の公式の行は、E-Four（4WD）で、PHVは車両重量・全高・最低地上高がハイブリッド車と違う", () => {
