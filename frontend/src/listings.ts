@@ -29,6 +29,10 @@ export interface PricePoint {
 
 const KEY = "autopalette.listings";
 
+let seq = 0;
+// 登録のたびに変わるID。同じミリ秒に続けて登録しても重ならないよう、連番を付ける
+export const newListingId = () => `${Date.now()}-${seq++}`;
+
 // 古い形式（項目が少ない）で保存されたデータにも、既定値を補って読めるようにする
 export function normalizeListing(raw: Partial<Listing> & Pick<Listing, "id" | "gradeId">): Listing {
   const now = new Date().toISOString();
