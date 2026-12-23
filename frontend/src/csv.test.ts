@@ -35,4 +35,13 @@ describe("importListings", () => {
     expect(r.listings).toEqual([]);
     expect(r.errors.length).toBeGreaterThan(0);
   });
+
+  it("掲載日が日付として読めない行は、取り込むが、掲載日を空にして警告する", () => {
+    const head = "表記,価格,走行距離,年式,掲載日\n";
+    const r = importListings(`${head}トヨタ ハリアー,300,30000,2021,not-a-date\nトヨタ ハリアー,300,30000,2021,2026-13-45\nトヨタ ハリアー,300,30000,2021,2026-12-01`, 1);
+    expect(r.listings.map((l) => l.listedAt)).toEqual(["", "", "2026-12-01"]);
+    expect(r.errors).toHaveLength(2);
+    expect(r.errors[0]).toContain("2行目");
+    expect(r.errors[0]).toContain("掲載日");
+  });
 });

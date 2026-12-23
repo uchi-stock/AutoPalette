@@ -69,6 +69,9 @@ export function parseCsv(text: string): string[][] {
 
 const yes = (v: string) => ["あり", "有", "1", "true", "○", "yes"].includes(v.trim().toLowerCase());
 
+// 「2026-12-01」の形で、実在する日付か（2026-13-45などは不可）
+const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
+
 export interface ImportResult {
   listings: Listing[];
   errors: string[]; // 「2行目: ...」の形
@@ -101,6 +104,9 @@ export function importListings(text: string, idBase = Date.now()): ImportResult 
       errors.push(`${line}行目: 「${text}」に合うグレードが見つかりません`);
       return;
     }
+    const rawDate = get(r, "掲載日");
+    const listedAt = isDate(rawDate) ? rawDate : "";
+    if (rawDate !== "" && listedAt === "") errors.push(`${line}行目: 掲載日「${rawDate}」は日付として読めないため、空にしました（年-月-日の形で入力してください）`);
     listings.push(
       normalizeListing({
         id: `${idBase}-${i}`,
@@ -113,7 +119,7 @@ export function importListings(text: string, idBase = Date.now()): ImportResult 
         inspection: get(r, "車検"),
         warranty: yes(get(r, "保証")),
         location: get(r, "所在地"),
-        listedAt: get(r, "掲載日"),
+        listedAt,
       }),
     );
   });

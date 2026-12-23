@@ -37,4 +37,10 @@ describe("normalizeListing", () => {
     expect(back.endedAt).toBe("");
     expect(daysListed(back, "2026-12-21T00:00:00.000Z")).toBe(20);
   });
+
+  it("日付が読めなくても、掲載日数はNaNにならず、0になる", () => {
+    const base = normalizeListing({ id: "1", gradeId: "x" });
+    expect(daysListed({ ...base, listedAt: "abc" }, "2026-12-23T00:00:00.000Z")).toBe(0);
+    expect(daysListed({ ...base, collectedAt: "x" }, "2026-12-23T00:00:00.000Z")).toBe(0);
+  });
 });
