@@ -18,4 +18,4 @@ permissions:
 jobs:
   codeql:
     name: "CodeQL"
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-codeql.yml@v2.220.1
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-codeql.yml@v2.220.4

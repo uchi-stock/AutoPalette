@@ -16,9 +16,9 @@ permissions:
 jobs:
   ci:
     name: "CI"
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.220.1
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.220.4
     with:
-      self_ref: v2.220.1
+      self_ref: v2.220.4
       # backendを持たないため、packages形式（frontendのみ）で実行する
       packages: '[{"dir":"frontend","build":true,"coverage_threshold":80}]'
       # テストの無いソースファイルが、カバレッジの集計から消えた場合に、失敗にする
