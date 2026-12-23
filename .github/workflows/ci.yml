@@ -35,5 +35,7 @@ jobs:
         README.md
         CLAUDE.md
         docs/*.md
+      # 依存更新PRに、適用リスク・維持リスクの判定とSBOM（CycloneDX）を投稿する
+      enable_dependency_risk_summary: true
     secrets:
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
