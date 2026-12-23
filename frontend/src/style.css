@@ -1,5 +1,8 @@
 /* 共通のBootstrap 5.3を土台に、AutoPalette固有の部分だけを書く */
 :root { --bs-body-font-family: "M PLUS Rounded 1c", system-ui, -apple-system, "Hiragino Sans", sans-serif; --bs-body-bg: #f5f6f8; --bs-body-font-size: 0.95rem; }
+/* 背景（#f5f6f8）の上で、既定の青・灰色の枠線ボタンが、文字のコントラスト比4.5:1に届かないため、濃い色にする（axeの指摘） */
+.btn-outline-primary { --bs-btn-color: #0a58ca; --bs-btn-border-color: #0a58ca; }
+.btn-outline-secondary { --bs-btn-color: #565e64; --bs-btn-border-color: #565e64; }
 main { max-width: 640px; margin: 0 auto; padding: 12px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; margin: 6px 0; }

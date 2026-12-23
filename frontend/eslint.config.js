@@ -6,7 +6,7 @@ import sonarjs from "eslint-plugin-sonarjs";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage"] },
+  { ignores: ["dist", "coverage", "playwright-report", "test-results", "e2e-screenshots", "e2e-axe-results", "playwright.config*.js", "e2e/*.js"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended, sonarjs.configs.recommended, jsxA11y.flatConfigs.recommended],
     files: ["**/*.{ts,tsx}"],
