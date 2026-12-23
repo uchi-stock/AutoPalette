@@ -103,4 +103,22 @@ describe("車両マスタの階層", () => {
       }
     }
   });
+
+  it("エンジンの最大トルクは、公式の行だけに入り、サンプルの行とRAV4はnullである", () => {
+    for (const g of GRADES.filter((x) => x.source === "sample")) expect(g.torque).toBeNull();
+    const official = GRADES.filter((x) => x.source === "official");
+    for (const g of official.filter((x) => x.model !== "RAV4")) expect(g.torque, `${g.model} ${g.grade}`).not.toBeNull();
+    for (const g of official.filter((x) => x.model === "RAV4")) expect(g.torque).toBeNull();
+  });
+
+  it("同じ車種・同じ出力のエンジンは、同じトルクになる。アクアは120N・m、ルーミーの98psは140N・m", () => {
+    const byEngine = new Map<string, Set<number | null>>();
+    for (const g of GRADES.filter((x) => x.source === "official")) {
+      const k = `${g.model}|${g.power}`;
+      byEngine.set(k, (byEngine.get(k) ?? new Set()).add(g.torque));
+    }
+    for (const [k, v] of byEngine) expect(v.size, k).toBe(1);
+    expect(GRADES.find((g) => g.model === "アクア" && g.source === "official")?.torque).toBe(120);
+    expect(GRADES.find((g) => g.model === "ルーミー" && g.power === 98)?.torque).toBe(140);
+  });
 });

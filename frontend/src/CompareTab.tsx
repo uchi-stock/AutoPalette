@@ -41,6 +41,7 @@ export function CompareTab({ listings, conditions }: { listings: Listing[]; cond
     ["駆動", (_, g) => g.drive],
     ["燃料", (_, g) => g.fuel],
     ["最高出力", (_, g) => `${g.power}ps`],
+    ["最大トルク（エンジン）", (_, g) => (g.torque === null ? "—" : `${g.torque}N・m`)],
     ["車両重量", (_, g) => `${g.weight}kg`],
     ["ホイールベース", (_, g) => `${g.wheelbase}mm`],
     ["最低地上高", (_, g) => `${g.clearance}mm`],

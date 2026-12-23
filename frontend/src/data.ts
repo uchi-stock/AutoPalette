@@ -21,6 +21,7 @@ export interface Grade {
   release: string; // 発売日（年-月、世代の発売時期・概算）
   fuel: Fuel; // 燃料・動力
   power: number; // 最高出力 ps（概算）
+  torque: number | null; // エンジンの最大トルク N・m。公式の行は、諸元表のエンジン欄の値。サンプルや、値を確かめていない行はnull
   weight: number; // 車両重量 kg（概算）
   wheelbase: number; // ホイールベース mm（概算）
   clearance: number; // 最低地上高 mm（概算）
@@ -86,7 +87,7 @@ export interface Generation { id: string; modelId: string; code: string; release
 export interface Spec {
   length: number; width: number; height: number; seats: number; cargo: number | null;
   drive: Grade["drive"]; accel: number | null; kmpl: number; newPrice: number | null;
-  fuel: Fuel; power: number; weight: number; wheelbase: number; clearance: number;
+  fuel: Fuel; power: number; torque: number | null; weight: number; wheelbase: number; clearance: number;
   source: Source;
   priceSource: Source;
   sourceNote?: string;
@@ -119,10 +120,21 @@ rows.forEach((r, i) => {
   const ex = extras[i];
   addGrade(r[0], r[1], r[4], r[2], r[14], r[3], {
     length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13],
-    fuel: ex[0], power: ex[1], weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
+    fuel: ex[0], power: ex[1], torque: null, weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
     priceSource: "sample",
   });
 });
+
+// 公式の行の、エンジンの最大トルク（N・m）。キーは「車種|エンジンの最高出力ps」。値は、各諸元表のエンジン欄（〈ネット〉）から転記した。
+// モーターのトルクは含めない。RAV4は、ハイブリッド車とプラグインハイブリッド車でエンジンが違い、行の出力から特定できないため入れない
+const ENGINE_TORQUE: Record<string, number> = {
+  "シエンタ|91": 120, "シエンタ|120": 145, "アクア|91": 120, "ヴォクシー|98": 142, "ノア|98": 142, "GR86|235": 250,
+  "ハリアー|178": 221, "カローラツーリング|98": 142, "ヤリスクロス|91": 120, "ヤリスクロス|120": 145,
+  "プリウス|154": 188, "プリウス|155": 188, "プリウス|98": 142, "カローラクロス|98": 142,
+  "ルーミー|98": 140, "ルーミー|69": 92, "ライズ|82": 105, "ライズ|87": 113, "ライズ|98": 140,
+  "アルファード|177": 219, "アルファード|190": 236, "アルファード|170": 232,
+};
+const engineTorque = (model: string, power: number): number | null => ENGINE_TORQUE[`${model}|${power}`] ?? null;
 
 // メーカー公式の諸元表から転記した行（トヨタ シエンタ 10系・2WD）。
 // 諸元表に無い項目（0-100km/h加速・荷室容量）はnull。新車価格は公式サイトの税込価格。E-Four（4WD）は未収録。
@@ -147,7 +159,7 @@ const SIENTA: Official[] = [
 for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
   addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
     length: 4260, width: 1695, height: 1695, seats, cargo: null, drive: "FF", accel: null, kmpl, newPrice,
-    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
+    fuel, power, torque: engineTorque("シエンタ", power), weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
   });
 }
 
@@ -163,7 +175,7 @@ const SIENTA_E4: Official[] = [
 for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA_E4) {
   addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
     length: 4260, width: 1695, height: 1715, seats, cargo: null, drive: "4WD", accel: null, kmpl, newPrice,
-    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
+    fuel, power, torque: engineTorque("シエンタ", power), weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
   });
 }
 
@@ -298,7 +310,7 @@ for (const c of OTHER_TOYOTA) {
   for (const [name, seats, fuel, power, weight, kmpl, newPrice, length, over] of c.rows) {
     addGrade(c.maker, c.model, c.body, c.gen, c.release, name, {
       length, width: over?.width ?? c.width, height: over?.height ?? c.height, seats, cargo: null, drive: over?.drive ?? c.drive, accel: null, kmpl, newPrice,
-      fuel, power, weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official", sourceNote: officialNote(c.model, c.specVersion),
+      fuel, power, torque: engineTorque(c.model, power), weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official", sourceNote: officialNote(c.model, c.specVersion),
     });
   }
 }
