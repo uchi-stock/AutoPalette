@@ -121,4 +121,13 @@ describe("車両マスタの階層", () => {
     expect(GRADES.find((g) => g.model === "アクア" && g.source === "official")?.torque).toBe(120);
     expect(GRADES.find((g) => g.model === "ルーミー" && g.power === 98)?.torque).toBe(140);
   });
+
+  it("電池容量とEV航続距離は、諸元表から特定できたプラグインハイブリッド車の行だけに入る", () => {
+    const withEv = GRADES.filter((g) => g.battery !== null || g.evRange !== null);
+    expect(withEv).toHaveLength(4);
+    for (const g of withEv) expect(g.grade, g.model).toContain("プラグインハイブリッド車");
+    const rav4 = withEv.filter((g) => g.model === "RAV4");
+    expect(rav4.map((g) => [g.evRange, g.battery])).toEqual([[151, 22.68], [145, 22.68]]);
+    for (const g of withEv.filter((x) => x.model === "プリウス")) expect([g.evRange, g.battery]).toEqual([null, 13.59]);
+  });
 });

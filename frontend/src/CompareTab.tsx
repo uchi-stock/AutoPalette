@@ -41,6 +41,8 @@ export function CompareTab({ listings, conditions }: { listings: Listing[]; cond
     ["駆動", (_, g) => g.drive],
     ["燃料", (_, g) => g.fuel],
     ["最高出力", (_, g) => `${g.power}ps`],
+    ["駆動用電池（総電力量）", (_, g) => (g.battery === null ? "—" : `${g.battery}kWh`)],
+    ["EV航続距離（WLTC）", (_, g) => (g.evRange === null ? "—" : `${g.evRange}km`)],
     ["最大トルク（エンジン）", (_, g) => (g.torque === null ? "—" : `${g.torque}N・m`)],
     ["車両重量", (_, g) => `${g.weight}kg`],
     ["ホイールベース", (_, g) => `${g.wheelbase}mm`],
