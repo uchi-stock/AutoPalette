@@ -49,10 +49,24 @@ describe("車両マスタの階層", () => {
     expect([hc("U"), hc("X"), hc("Z（ハイブ"), hc("G（ハイブ")]).toEqual([[1420, 145], [1420, 145], [1430, 150], [1430, 150]]);
   });
 
-  it("公式の行は、シエンタ12・アクア5・ヴォクシー3・GR86 5・ハリアー3・カローラツーリング3・RAV4 4・ヤリスクロス11・プリウス6・カローラクロス2・ノア5・ルーミー4の63行で、サンプルの行とは重ならない", () => {
+  it("4WD・E-Fourの行は、駆動が4WDで、2WDより重い。ボクシー系・アクアは全高・最低地上高も諸元表の［ ］の値になる", () => {
+    const g = (m: string, n: string) => GRADES.find((x) => x.model === m && x.grade === n)!;
+    expect(g("アクア", "Z（E-Four）")).toMatchObject({ drive: "4WD", weight: 1240, height: 1505, clearance: 155 });
+    expect(g("アクア", "Z（2WD）")).toMatchObject({ drive: "FF", weight: 1150, height: 1485, clearance: 140 });
+    expect(g("ノア", "S-Z E-Four（7人乗り）")).toMatchObject({ drive: "4WD", weight: 1720, height: 1925, clearance: 125 });
+    expect(g("シエンタ", "ハイブリッド Z 7人乗り E-Four")).toMatchObject({ drive: "4WD", weight: 1430, height: 1715 });
+    const four = GRADES.filter((x) => x.source === "official" && x.drive === "4WD");
+    expect(four.length).toBeGreaterThanOrEqual(34);
+    for (const x of four) {
+      const twin = GRADES.find((y) => y.model === x.model && y.drive === "FF" && y.seats === x.seats && y.fuel === x.fuel && y.power === x.power);
+      if (twin) expect(x.weight).toBeGreaterThan(twin.weight - 200);
+    }
+  });
+
+  it("公式の行は、2WD・E-Four・4WDを合わせて93行（シエンタ18・アクア9・ヴォクシー5・GR86 5・ハリアー6・カローラツーリング6・RAV4 4・ヤリスクロス11・プリウス10・カローラクロス4・ノア8・ルーミー7）で、サンプルの行とは重ならない", () => {
     const models = ["シエンタ", "アクア", "ヴォクシー", "GR86", "ハリアー", "カローラツーリング", "RAV4", "ヤリスクロス", "プリウス", "カローラクロス", "ノア", "ルーミー"];
     const count = (m: string, src: string) => GRADES.filter((g) => g.model === m && g.source === src).length;
-    expect(models.map((m) => count(m, "official"))).toEqual([12, 5, 3, 5, 3, 3, 4, 11, 6, 2, 5, 4]);
+    expect(models.map((m) => count(m, "official"))).toEqual([18, 9, 5, 5, 6, 6, 4, 11, 10, 4, 8, 7]);
     expect(models.slice(1).map((m) => count(m, "sample"))).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
