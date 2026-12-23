@@ -74,7 +74,8 @@ export function setStatus(l: Listing, status: ListingStatus, now: string): Listi
 export function daysListed(l: Listing, now: string): number {
   const start = Date.parse(l.listedAt || l.collectedAt);
   const end = Date.parse(l.status === "掲載終了" && l.endedAt ? l.endedAt : now);
-  return Math.max(0, Math.floor((end - start) / 86400000));
+  const days = Math.floor((end - start) / 86400000);
+  return Number.isFinite(days) ? Math.max(0, days) : 0; // 日付が読めないときは、NaNを出さず0にする
 }
 
 export function loadListings(): Listing[] {
