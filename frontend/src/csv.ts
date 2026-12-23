@@ -5,31 +5,66 @@ import { normalizeListing, type Listing } from "./listings";
 export const CSV_HEADERS = ["表記", "価格", "走行距離", "年式", "URL", "修復歴", "車検", "保証", "所在地", "掲載日"];
 export const CSV_SAMPLE = `${CSV_HEADERS.join(",")}\nトヨタ ハリアー Z 2.0,295,30000,2021,https://example.com/1,なし,2027-03,あり,東京都,2026-12-01`;
 
+// 解析の途中経過
+interface Scan {
+  rows: string[][];
+  row: string[];
+  cell: string;
+  quoted: boolean;
+}
+
+const endCell = (s: Scan) => {
+  s.row.push(s.cell);
+  s.cell = "";
+};
+
+const endRow = (s: Scan) => {
+  endCell(s);
+  if (s.row.some((c) => c.trim() !== "")) s.rows.push(s.row);
+  s.row = [];
+};
+
+// クォート内の1文字を読む。先読みで進めた文字数を返す
+function readQuotedChar(s: Scan, src: string, i: number): number {
+  const ch = src[i];
+  if (ch !== '"') {
+    s.cell += ch;
+    return 0;
+  }
+  if (src[i + 1] === '"') {
+    s.cell += '"';
+    return 1;
+  }
+  s.quoted = false;
+  return 0;
+}
+
+// クォートの外の1文字を読む。先読みで進めた文字数を返す
+function readPlainChar(s: Scan, src: string, i: number): number {
+  const ch = src[i];
+  if (ch === '"') {
+    s.quoted = true;
+    return 0;
+  }
+  if (ch === ",") {
+    endCell(s);
+    return 0;
+  }
+  if (ch === "\n" || ch === "\r") {
+    endRow(s);
+    return ch === "\r" && src[i + 1] === "\n" ? 1 : 0;
+  }
+  s.cell += ch;
+  return 0;
+}
+
 // ダブルクォートと、クォート内の改行・カンマに対応した最小のCSV解析
 export function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let quoted = false;
+  const s: Scan = { rows: [], row: [], cell: "", quoted: false };
   const src = text.replace(/^\uFEFF/, "");
-  for (let i = 0; i < src.length; i++) {
-    const ch = src[i];
-    if (quoted) {
-      if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++; }
-      else if (ch === '"') quoted = false;
-      else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ",") { row.push(cell); cell = ""; }
-    else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && src[i + 1] === "\n") i++;
-      row.push(cell); cell = "";
-      if (row.some((c) => c.trim() !== "")) rows.push(row);
-      row = [];
-    } else cell += ch;
-  }
-  row.push(cell);
-  if (row.some((c) => c.trim() !== "")) rows.push(row);
-  return rows;
+  for (let i = 0; i < src.length; i++) i += s.quoted ? readQuotedChar(s, src, i) : readPlainChar(s, src, i);
+  endRow(s);
+  return s.rows;
 }
 
 const yes = (v: string) => ["あり", "有", "1", "true", "○", "yes"].includes(v.trim().toLowerCase());

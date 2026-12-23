@@ -98,14 +98,20 @@ export const MODELS: Model[] = [];
 export const GENERATIONS: Generation[] = [];
 export const GRADE_RECORDS: GradeRecord[] = [];
 
+// 表に同じものがあればそれを返し、無ければ連番のIDで追加して返す
+function findOrAdd<T extends { id: string }>(list: T[], match: (x: T) => boolean, make: (id: string) => T, prefix: string): T {
+  const found = list.find(match);
+  if (found) return found;
+  const created = make(`${prefix}${list.length + 1}`);
+  list.push(created);
+  return created;
+}
+
 // 1グレードを、メーカー・車種・世代の表へ登録する。重複するメーカー・車種・世代は1件にまとめる
 function addGrade(maker: string, model: string, body: Body, gen: string, release: string, grade: string, spec: Spec) {
-  let mk = MAKERS.find((m) => m.name === maker);
-  if (!mk) MAKERS.push((mk = { id: `m${MAKERS.length + 1}`, name: maker }));
-  let md = MODELS.find((m) => m.makerId === mk!.id && m.name === model);
-  if (!md) MODELS.push((md = { id: `d${MODELS.length + 1}`, makerId: mk.id, name: model, body }));
-  let gn = GENERATIONS.find((g) => g.modelId === md!.id && g.code === gen);
-  if (!gn) GENERATIONS.push((gn = { id: `n${GENERATIONS.length + 1}`, modelId: md.id, code: gen, release }));
+  const mk = findOrAdd(MAKERS, (m) => m.name === maker, (id) => ({ id, name: maker }), "m");
+  const md = findOrAdd(MODELS, (m) => m.makerId === mk.id && m.name === model, (id) => ({ id, makerId: mk.id, name: model, body }), "d");
+  const gn = findOrAdd(GENERATIONS, (g) => g.modelId === md.id && g.code === gen, (id) => ({ id, modelId: md.id, code: gen, release }), "n");
   GRADE_RECORDS.push({ id: `g${GRADE_RECORDS.length + 1}`, generationId: gn.id, name: grade, spec });
 }
 

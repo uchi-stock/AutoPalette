@@ -111,6 +111,6 @@ describe("中古相場の目安", () => {
     const byKmpl = searchGrades(GRADES, { ...EMPTY_CONDITIONS, sort: "kmpl" });
     for (let i = 1; i < byKmpl.length; i++) expect(byKmpl[i - 1].kmpl >= byKmpl[i].kmpl).toBe(true);
     const byPrice = searchGrades(GRADES, EMPTY_CONDITIONS);
-    expect(byPrice.length).toBe(byKmpl.length);
+    expect(byPrice).toHaveLength(byKmpl.length);
   });
 });

@@ -57,20 +57,21 @@ export function unknownFields(g: Grade, c: Conditions): string[] {
 
 // 条件に合うグレードを、指定の順（初期は新車価格の安い順）で返す。nullの条件は無視する。
 // 値が資料に無く、確かめられない項目は「不明」として候補に残す。同じ値のときは新車価格の安い順
+// 下限・上限の判定。値が資料に無い（null）項目は、確かめられないので、候補に残す
+const geOk = (min: number | null, v: number | null) => min === null || v === null || v >= min;
+const leOk = (max: number | null, v: number | null) => max === null || v === null || v <= max;
+
+const sizeOk = (g: Grade, c: Conditions) =>
+  geOk(c.minSeats, g.seats) && geOk(c.minCargo, g.cargo) && leOk(c.maxLength, g.length) && leOk(c.maxWidth, g.width) && leOk(c.maxAccel, g.accel);
+
+const priceOk = (g: Grade, c: Conditions) => leOk(c.maxNewPrice, g.newPrice) && (c.maxUsedPrice === null || g.newPrice === null || usedOk(g, c));
+
+const matches = (g: Grade, c: Conditions) =>
+  sizeOk(g, c) && priceOk(g, c) && geOk(c.minReleaseYear, Number(g.release.slice(0, 4))) && (c.bodies.length === 0 || c.bodies.includes(g.body));
+
 export function searchGrades(grades: Grade[], c: Conditions): Grade[] {
   return grades
-    .filter(
-      (g) =>
-        (c.minSeats === null || g.seats >= c.minSeats) &&
-        (c.minCargo === null || g.cargo === null || g.cargo >= c.minCargo) &&
-        (c.maxLength === null || g.length <= c.maxLength) &&
-        (c.maxWidth === null || g.width <= c.maxWidth) &&
-        (c.maxAccel === null || g.accel === null || g.accel <= c.maxAccel) &&
-        (c.maxNewPrice === null || g.newPrice === null || g.newPrice <= c.maxNewPrice) &&
-        (c.maxUsedPrice === null || g.newPrice === null || usedOk(g, c)) &&
-        (c.minReleaseYear === null || Number(g.release.slice(0, 4)) >= c.minReleaseYear) &&
-        (c.bodies.length === 0 || c.bodies.includes(g.body)),
-    )
+    .filter((g) => matches(g, c))
     .sort((a, b) => {
       const byPrice = (a.newPrice ?? Infinity) - (b.newPrice ?? Infinity);
       if (c.sort === "release") return b.release.localeCompare(a.release) || byPrice;
