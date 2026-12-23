@@ -37,6 +37,8 @@ jobs:
         docs/*.md
       # 主要な利用フロー・スマホ表示・アクセシビリティを、Playwrightで検証する。
       # E2Eは、画面の流れを見るため、文と行のカバレッジを80%（開発共通標準の目標値）にする。分岐は単体テストで担保する
+      # E2Eが、dev-standardsのsymlink（共有のPlaywright設定など）を使うため、submoduleを取得し、symlinkの欠落・リンク切れも検査する
+      enable_standards_check: true
       enable_e2e_test: true
       e2e_coverage_threshold: 80
       e2e_coverage_metrics: "statements,lines"
