@@ -1,0 +1,21 @@
+name: CodeQL
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # コードに変更が無い期間も、クエリセットの更新を拾うため、週1回実行する（毎週日曜 18:43 UTC）
+  schedule:
+    - cron: "43 18 * * 0"
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+jobs:
+  codeql:
+    name: "CodeQL"
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-codeql.yml@v2.220.1
