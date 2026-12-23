@@ -24,7 +24,7 @@ export function SearchTab({ c, setC }: { c: Conditions; setC: (c: Conditions) =>
           aria-label="ひとことで探す"
           placeholder="例: 家族4人でキャンプ、3〜5年落ち、予算300万"
         />
-        <button className="btn btn-outline-secondary btn-sm" disabled={text.trim() === ""} onClick={applyText}>
+        <button className="btn btn-outline-secondary btn-sm text-nowrap" disabled={text.trim() === ""} onClick={applyText}>
           条件にする
         </button>
       </div>

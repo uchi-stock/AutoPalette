@@ -14,7 +14,7 @@ export function NumField(props: { label: string; unit: string; value: number | n
           onChange={(e) => props.onChange(num(e.target.value))}
           aria-label={props.label}
         />
-        <small>{props.unit}</small>
+        <small className="text-nowrap">{props.unit}</small>
       </span>
     </label>
   );
