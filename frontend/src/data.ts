@@ -21,6 +21,8 @@ export interface Grade {
   release: string; // 発売日（年-月、世代の発売時期・概算）
   fuel: Fuel; // 燃料・動力
   power: number; // 最高出力 ps（概算）
+  evRange: number | null; // 充電電力使用時走行距離 km（プラグインレンジ、WLTC）。プラグインハイブリッド車で、諸元表から特定できた行だけ。他はnull
+  battery: number | null; // 駆動用電池の総電力量 kWh。プラグインハイブリッド車で、諸元表から特定できた行だけ。他はnull
   torque: number | null; // エンジンの最大トルク N・m。公式の行は、諸元表のエンジン欄の値。サンプルや、値を確かめていない行はnull
   weight: number; // 車両重量 kg（概算）
   wheelbase: number; // ホイールベース mm（概算）
@@ -87,7 +89,7 @@ export interface Generation { id: string; modelId: string; code: string; release
 export interface Spec {
   length: number; width: number; height: number; seats: number; cargo: number | null;
   drive: Grade["drive"]; accel: number | null; kmpl: number; newPrice: number | null;
-  fuel: Fuel; power: number; torque: number | null; weight: number; wheelbase: number; clearance: number;
+  fuel: Fuel; power: number; evRange: number | null; battery: number | null; torque: number | null; weight: number; wheelbase: number; clearance: number;
   source: Source;
   priceSource: Source;
   sourceNote?: string;
@@ -120,7 +122,7 @@ rows.forEach((r, i) => {
   const ex = extras[i];
   addGrade(r[0], r[1], r[4], r[2], r[14], r[3], {
     length: r[5], width: r[6], height: r[7], seats: r[8], cargo: r[9], drive: r[10], accel: r[11], kmpl: r[12], newPrice: r[13],
-    fuel: ex[0], power: ex[1], torque: null, weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
+    fuel: ex[0], power: ex[1], evRange: null, battery: null, torque: null, weight: ex[2], wheelbase: ex[3], clearance: ex[4], source: "sample",
     priceSource: "sample",
   });
 });
@@ -159,7 +161,7 @@ const SIENTA: Official[] = [
 for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
   addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
     length: 4260, width: 1695, height: 1695, seats, cargo: null, drive: "FF", accel: null, kmpl, newPrice,
-    fuel, power, torque: engineTorque("シエンタ", power), weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
+    fuel, power, evRange: null, battery: null, torque: engineTorque("シエンタ", power), weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
   });
 }
 
@@ -175,14 +177,14 @@ const SIENTA_E4: Official[] = [
 for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA_E4) {
   addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
     length: 4260, width: 1695, height: 1715, seats, cargo: null, drive: "4WD", accel: null, kmpl, newPrice,
-    fuel, power, torque: engineTorque("シエンタ", power), weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
+    fuel, power, evRange: null, battery: null, torque: engineTorque("シエンタ", power), weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
   });
 }
 
 // 他のトヨタ車の公式の行（2WDに加え、E-Four・4WDの一部）。諸元表PDFの値と、公式サイトの税込価格を転記。
 // 荷室容量・0-100km/h加速は諸元表に無いためnull。発売年月は世代の発売時期（諸元表の記載ではない）。
 // [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L, メーカー希望小売価格(税込・万円), 全長mm, (グレードごとに違う全幅・全高・最低地上高)]
-type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; specVersion: string; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number; drive: Grade["drive"] }>?][] };
+type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; specVersion: string; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number; drive: Grade["drive"]; evRange: number; battery: number }>?][] };
 const OTHER_TOYOTA: OfficialCar[] = [
   { maker: "トヨタ", model: "アクア", body: "ハッチバック", gen: "10系", release: "2021-07", width: 1695, height: 1485, wheelbase: 2600, clearance: 140, drive: "FF", specVersion: "2026年7月版", rows: [
     ["Z（2WD）", 5, "ハイブリッド", 91, 1150, 33.6, 285.8, 4080],
@@ -228,8 +230,8 @@ const OTHER_TOYOTA: OfficialCar[] = [
   { maker: "トヨタ", model: "RAV4", body: "SUV", gen: "50系", release: "2019-04", width: 1855, height: 1680, wheelbase: 2690, clearance: 190, drive: "4WD", specVersion: "2026年11月版", rows: [
     ["Z（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1720, 22.5, 495.0, 4600],
     ["Adventure（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1710, 22.9, 455.0, 4620, { width: 1880 }],
-    ["Z（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1980, 22.2, 605.0, 4600, { height: 1685, clearance: 195 }],
-    ["GR SPORT（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1990, 21.5, 635.0, 4645, { width: 1880, height: 1685, clearance: 195 }],
+    ["Z（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1980, 22.2, 605.0, 4600, { height: 1685, clearance: 195, evRange: 151, battery: 22.68 }],
+    ["GR SPORT（プラグインハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1990, 21.5, 635.0, 4645, { width: 1880, height: 1685, clearance: 195, evRange: 145, battery: 22.68 }],
   ] },
   { maker: "トヨタ", model: "ヤリスクロス", body: "SUV", gen: "10系", release: "2020-08", width: 1765, height: 1590, wheelbase: 2560, clearance: 170, drive: "FF", specVersion: "2026年8月版", rows: [
     ["Z“Adventure”（ハイブリッド車・2WD）", 5, "ハイブリッド", 91, 1200, 27.8, 310.8, 4200],
@@ -245,8 +247,8 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["GR SPORT（ガソリン車・2WD）", 5, "ガソリン", 120, 1130, 17.6, 279.0, 4185, { height: 1580, clearance: 160 }],
   ] },
   { maker: "トヨタ", model: "プリウス", body: "ハッチバック", gen: "60系", release: "2023-01", width: 1780, height: 1430, wheelbase: 2750, clearance: 150, drive: "FF", specVersion: "2026年10月版", rows: [
-    ["Z（プラグインハイブリッド車・2WD）", 5, "ハイブリッド", 154, 1570, 25.9, 464.53, 4600],
-    ["G（プラグインハイブリッド車・2WD）", 5, "ハイブリッド", 154, 1560, 25.9, 388.41, 4600],
+    ["Z（プラグインハイブリッド車・2WD）", 5, "ハイブリッド", 154, 1570, 25.9, 464.53, 4600, { battery: 13.59 }],
+    ["G（プラグインハイブリッド車・2WD）", 5, "ハイブリッド", 154, 1560, 25.9, 388.41, 4600, { battery: 13.59 }],
     ["Z（ハイブリッド車・2WD）", 5, "ハイブリッド", 155, 1420, 28.4, 399.85, 4600],
     ["G（ハイブリッド車・2WD）", 5, "ハイブリッド", 155, 1400, 28.4, 332.42, 4600],
     ["U（ハイブリッド車・2WD）", 5, "ハイブリッド", 98, 1360, 32.6, 301.62, 4600, { height: 1420, clearance: 145 }],
@@ -310,7 +312,7 @@ for (const c of OTHER_TOYOTA) {
   for (const [name, seats, fuel, power, weight, kmpl, newPrice, length, over] of c.rows) {
     addGrade(c.maker, c.model, c.body, c.gen, c.release, name, {
       length, width: over?.width ?? c.width, height: over?.height ?? c.height, seats, cargo: null, drive: over?.drive ?? c.drive, accel: null, kmpl, newPrice,
-      fuel, power, torque: engineTorque(c.model, power), weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official", sourceNote: officialNote(c.model, c.specVersion),
+      fuel, power, evRange: over?.evRange ?? null, battery: over?.battery ?? null, torque: engineTorque(c.model, power), weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official", sourceNote: officialNote(c.model, c.specVersion),
     });
   }
 }

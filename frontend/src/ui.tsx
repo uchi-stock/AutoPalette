@@ -42,7 +42,7 @@ export function GradeCard({ g, why }: { g: Grade; why: string[] }) {
       <div className="specs">
         {g.body}・{g.drive}・定員{g.seats}名・荷室{g.cargo === null ? "—" : `${g.cargo}L`}
         <br />
-        {g.fuel}・{g.power}ps{g.torque === null ? "" : `・${g.torque}N・m`}・{g.weight}kg・地上高{g.clearance}mm
+        {g.fuel}・{g.power}ps{g.torque === null ? "" : `・${g.torque}N・m`}・{g.weight}kg・地上高{g.clearance}mm{g.battery === null ? "" : `・電池${g.battery}kWh`}{g.evRange === null ? "" : `・EV${g.evRange}km`}
         <br />
         {g.length}×{g.width}×{g.height}mm・0-100km/h {g.accel === null ? "—" : `${g.accel}秒`}・{g.kmpl}km/L
         <br />
