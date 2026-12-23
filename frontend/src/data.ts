@@ -145,10 +145,26 @@ for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA) {
   });
 }
 
-// 他のトヨタ車の公式の行（2WDのみ。E-Four・4WDは未収録）。諸元表PDFの値と、公式サイトの税込価格を転記。
+// E-Four（4WD）の行。諸元表の［ ］の値（重量・全高）と、公式サイトの価格・燃費を転記（#69）
+const SIENTA_E4: Official[] = [
+  ["ハイブリッド Z 7人乗り E-Four", 7, "ハイブリッド", 91, 1430, 24.6, 339.79],
+  ["ハイブリッド Z 5人乗り E-Four", 5, "ハイブリッド", 91, 1410, 24.8, 335.72],
+  ["ハイブリッド G 7人乗り E-Four", 7, "ハイブリッド", 91, 1420, 24.9, 308.88],
+  ["ハイブリッド G 5人乗り E-Four", 5, "ハイブリッド", 91, 1400, 24.8, 304.81],
+  ["ハイブリッド X 7人乗り E-Four", 7, "ハイブリッド", 91, 1410, 24.9, 275.88],
+  ["ハイブリッド X 5人乗り E-Four", 5, "ハイブリッド", 91, 1390, 25.2, 271.92],
+];
+for (const [name, seats, fuel, power, weight, kmpl, newPrice] of SIENTA_E4) {
+  addGrade("トヨタ", "シエンタ", "ミニバン", "10系", "2022-08", name, {
+    length: 4260, width: 1695, height: 1715, seats, cargo: null, drive: "4WD", accel: null, kmpl, newPrice,
+    fuel, power, weight, wheelbase: 2750, clearance: 140, source: "official", priceSource: "official", sourceNote: officialNote("シエンタ", "2026年8月版"),
+  });
+}
+
+// 他のトヨタ車の公式の行（2WDに加え、E-Four・4WDの一部）。諸元表PDFの値と、公式サイトの税込価格を転記。
 // 荷室容量・0-100km/h加速は諸元表に無いためnull。発売年月は世代の発売時期（諸元表の記載ではない）。
 // [グレード名, 定員, 燃料, 最高出力ps, 車両重量kg, WLTC燃費km/L, メーカー希望小売価格(税込・万円), 全長mm, (グレードごとに違う全幅・全高・最低地上高)]
-type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; specVersion: string; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number }>?][] };
+type OfficialCar = { maker: string; model: string; body: Body; gen: string; release: string; width: number; height: number; wheelbase: number; clearance: number; drive: Grade["drive"]; specVersion: string; rows: [string, number, Fuel, number, number, number, number, number, Partial<{ width: number; height: number; clearance: number; drive: Grade["drive"] }>?][] };
 const OTHER_TOYOTA: OfficialCar[] = [
   { maker: "トヨタ", model: "アクア", body: "ハッチバック", gen: "10系", release: "2021-07", width: 1695, height: 1485, wheelbase: 2600, clearance: 140, drive: "FF", specVersion: "2026年7月版", rows: [
     ["Z（2WD）", 5, "ハイブリッド", 91, 1150, 33.6, 285.8, 4080],
@@ -156,11 +172,17 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["X（2WD）", 5, "ハイブリッド", 91, 1120, 34.3, 249.7, 4080],
     ["U（2WD）", 5, "ハイブリッド", 91, 1130, 33.6, 244.3, 4080],
     ["GR SPORT（2WD）", 5, "ハイブリッド", 91, 1160, 30.7, 323.8, 4100],
+    ["Z（E-Four）", 5, "ハイブリッド", 91, 1240, 30.0, 307.23, 4080, { height: 1505, clearance: 155, drive: "4WD" }],
+    ["G（E-Four）", 5, "ハイブリッド", 91, 1220, 30.0, 290.18, 4080, { height: 1505, clearance: 155, drive: "4WD" }],
+    ["X（E-Four）", 5, "ハイブリッド", 91, 1220, 30.0, 271.15, 4080, { height: 1505, clearance: 155, drive: "4WD" }],
+    ["U（E-Four）", 5, "ハイブリッド", 91, 1220, 30.0, 265.76, 4080, { height: 1505, clearance: 155, drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "ヴォクシー", body: "ミニバン", gen: "90系", release: "2022-01", width: 1730, height: 1895, wheelbase: 2850, clearance: 140, drive: "FF", specVersion: "2026年9月版", rows: [
     ["S-Z 2WD（7人乗り）", 7, "ハイブリッド", 98, 1680, 23.4, 412.7, 4695],
     ["S-G 2WD（7人乗り）", 7, "ハイブリッド", 98, 1650, 23.6, 375.1, 4695],
     ["S-G 2WD（8人乗り）", 8, "ハイブリッド", 98, 1650, 23.6, 375.1, 4695],
+    ["S-Z E-Four（7人乗り）", 7, "ハイブリッド", 98, 1720, 21.8, 438.02, 4695, { height: 1925, clearance: 125, drive: "4WD" }],
+    ["S-G E-Four（7人乗り）", 7, "ハイブリッド", 98, 1700, 21.9, 400.4, 4695, { height: 1925, clearance: 125, drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "GR86", body: "スポーツ", gen: "ZN8", release: "2021-10", width: 1775, height: 1310, wheelbase: 2575, clearance: 130, drive: "FR", specVersion: "2026年8月版", rows: [
     ["RZ 6速AT", 4, "ガソリン", 235, 1300, 11.7, 361.6, 4265],
@@ -173,11 +195,17 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["Z“Leather Package”（2WD）", 5, "ハイブリッド", 178, 1690, 22.4, 518.7, 4740],
     ["Z（2WD）", 5, "ハイブリッド", 178, 1680, 22.4, 486.6, 4740],
     ["G（2WD）", 5, "ハイブリッド", 178, 1650, 22.7, 439.7, 4740],
+    ["Z“Leather Package”（E-Four）", 5, "ハイブリッド", 178, 1750, 21.7, 540.65, 4740, { drive: "4WD" }],
+    ["Z（E-Four）", 5, "ハイブリッド", 178, 1740, 21.7, 508.64, 4740, { drive: "4WD" }],
+    ["G（E-Four）", 5, "ハイブリッド", 178, 1720, 22.0, 461.67, 4740, { drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "カローラツーリング", body: "ワゴン", gen: "210系", release: "2019-09", width: 1745, height: 1460, wheelbase: 2640, clearance: 130, drive: "FF", specVersion: "2026年5月版", rows: [
     ["W×B（2WD）", 5, "ハイブリッド", 98, 1390, 26.7, 317.9, 4495],
     ["G（2WD）", 5, "ハイブリッド", 98, 1370, 28.8, 281.3, 4495],
     ["X（2WD）", 5, "ハイブリッド", 98, 1350, 28.4, 244.8, 4495],
+    ["W×B（E-Four）", 5, "ハイブリッド", 98, 1440, 24.9, 339.35, 4495, { drive: "4WD" }],
+    ["G（E-Four）", 5, "ハイブリッド", 98, 1420, 27.5, 302.72, 4495, { drive: "4WD" }],
+    ["X（E-Four）", 5, "ハイブリッド", 98, 1400, 26.7, 266.2, 4495, { drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "RAV4", body: "SUV", gen: "50系", release: "2019-04", width: 1855, height: 1680, wheelbase: 2690, clearance: 190, drive: "4WD", specVersion: "2026年11月版", rows: [
     ["Z（ハイブリッド車・E-Four）", 5, "ハイブリッド", 186, 1720, 22.5, 495.0, 4600],
@@ -205,10 +233,16 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["G（ハイブリッド車・2WD）", 5, "ハイブリッド", 155, 1400, 28.4, 332.42, 4600],
     ["U（ハイブリッド車・2WD）", 5, "ハイブリッド", 98, 1360, 32.6, 301.62, 4600, { height: 1420, clearance: 145 }],
     ["X（ハイブリッド車・2WD）", 5, "ハイブリッド", 98, 1360, 32.6, 279.62, 4600, { height: 1420, clearance: 145 }],
+    ["Z（ハイブリッド車・E-Four）", 5, "ハイブリッド", 155, 1480, 26.8, 425.15, 4600, { drive: "4WD" }],
+    ["G（ハイブリッド車・E-Four）", 5, "ハイブリッド", 155, 1460, 26.8, 357.72, 4600, { drive: "4WD" }],
+    ["U（ハイブリッド車・E-Four）", 5, "ハイブリッド", 98, 1420, 30.7, 326.92, 4600, { height: 1420, clearance: 145, drive: "4WD" }],
+    ["X（ハイブリッド車・E-Four）", 5, "ハイブリッド", 98, 1420, 30.7, 304.92, 4600, { height: 1420, clearance: 145, drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "カローラクロス", body: "SUV", gen: "10系", release: "2021-09", width: 1825, height: 1620, wheelbase: 2640, clearance: 160, drive: "FF", specVersion: "2026年7月版", rows: [
     ["Z（2WD）", 5, "ハイブリッド", 98, 1400, 26.4, 361.35, 4455],
     ["S（2WD）", 5, "ハイブリッド", 98, 1370, 26.4, 298.1, 4455],
+    ["Z（E-Four）", 5, "ハイブリッド", 98, 1490, 24.6, 387.2, 4455, { drive: "4WD" }],
+    ["S（E-Four）", 5, "ハイブリッド", 98, 1470, 24.6, 323.95, 4455, { drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "ノア", body: "ミニバン", gen: "90系", release: "2022-01", width: 1730, height: 1895, wheelbase: 2850, clearance: 140, drive: "FF", specVersion: "2026年9月版", rows: [
     ["S-Z 2WD（7人乗り）", 7, "ハイブリッド", 98, 1680, 23.4, 405.68, 4695],
@@ -216,18 +250,24 @@ const OTHER_TOYOTA: OfficialCar[] = [
     ["S-G 2WD（8人乗り）", 8, "ハイブリッド", 98, 1640, 23.6, 370.04, 4695],
     ["S-X 2WD（7人乗り）", 7, "ハイブリッド", 98, 1630, 23.8, 326.15, 4695],
     ["S-X 2WD（8人乗り）", 8, "ハイブリッド", 98, 1630, 23.8, 326.15, 4695],
+    ["S-Z E-Four（7人乗り）", 7, "ハイブリッド", 98, 1720, 21.8, 430.98, 4695, { height: 1925, clearance: 125, drive: "4WD" }],
+    ["S-G E-Four（7人乗り）", 7, "ハイブリッド", 98, 1690, 21.9, 395.34, 4695, { height: 1925, clearance: 125, drive: "4WD" }],
+    ["S-X E-Four（7人乗り）", 7, "ハイブリッド", 98, 1680, 22.1, 351.45, 4695, { height: 1925, clearance: 125, drive: "4WD" }],
   ] },
   { maker: "トヨタ", model: "ルーミー", body: "ミニバン", gen: "M900系", release: "2016-11", width: 1670, height: 1735, wheelbase: 2490, clearance: 130, drive: "FF", specVersion: "2026年10月版", rows: [
     ["カスタムG-T（2WD）", 5, "ガソリン", 98, 1110, 16.8, 231.33, 3705],
     ["カスタムG（2WD）", 5, "ガソリン", 69, 1090, 18.4, 217.03, 3705],
     ["G-T（2WD）", 5, "ガソリン", 98, 1110, 16.8, 211.75, 3700],
     ["G（2WD）", 5, "ガソリン", 69, 1080, 18.4, 198.99, 3700],
+    ["カスタムG（4WD）", 5, "ガソリン", 69, 1140, 16.8, 234.63, 3705, { drive: "4WD" }],
+    ["G（4WD）", 5, "ガソリン", 69, 1140, 16.8, 216.59, 3700, { drive: "4WD" }],
+    ["X（4WD）", 5, "ガソリン", 69, 1140, 16.8, 200.64, 3700, { drive: "4WD" }],
   ] },
 ];
 for (const c of OTHER_TOYOTA) {
   for (const [name, seats, fuel, power, weight, kmpl, newPrice, length, over] of c.rows) {
     addGrade(c.maker, c.model, c.body, c.gen, c.release, name, {
-      length, width: over?.width ?? c.width, height: over?.height ?? c.height, seats, cargo: null, drive: c.drive, accel: null, kmpl, newPrice,
+      length, width: over?.width ?? c.width, height: over?.height ?? c.height, seats, cargo: null, drive: over?.drive ?? c.drive, accel: null, kmpl, newPrice,
       fuel, power, weight, wheelbase: c.wheelbase, clearance: over?.clearance ?? c.clearance, source: "official", priceSource: "official", sourceNote: officialNote(c.model, c.specVersion),
     });
   }
