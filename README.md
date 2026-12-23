@@ -4,7 +4,8 @@
 
 - 公開URL: https://d3pvyep7dvx2he.cloudfront.net/（旧URLのGitHub Pagesは、新URLへの案内ページ）
 - 構成: `frontend/`（React + Vite + TypeScript）のみ。ログイン無し、データはブラウザ内
-- 車両データはサンプル（概算値）
+- 車両データは、概算のサンプル値と、トヨタ公式の諸元表から転記した値が混在する（出どころは各カードに表示）
+- 仕様は [`docs/specification.md`](docs/specification.md)、構成は [`docs/architecture.md`](docs/architecture.md) を参照
 
 # インセプションデッキ
 
