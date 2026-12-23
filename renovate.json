@@ -1,4 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>bamiyanapp/dev-standards"]
+  "extends": ["github>bamiyanapp/dev-standards"],
+  "git-submodules": {
+    "enabled": true
+  }
 }
