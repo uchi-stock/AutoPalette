@@ -21,7 +21,7 @@ jobs:
   # semantic-releaseでバージョンを決め、タグとGitHub Releaseを作る（標準のCD）
   release:
     name: "リリース"
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-cd.yml@v2.239.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-cd.yml@v2.240.0
     permissions:
       contents: write
       pull-requests: write
@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
       - name: 案内ページを作る
-        uses: bamiyanapp/dev-standards/.github/actions/github-pages-migration-page@v2.239.0
+        uses: bamiyanapp/dev-standards/.github/actions/github-pages-migration-page@v2.240.0
         with:
           product-name: "AutoPalette"
           output-directory: migration-page
