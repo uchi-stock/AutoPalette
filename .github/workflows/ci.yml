@@ -16,9 +16,9 @@ permissions:
 jobs:
   ci:
     name: "CI"
-    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.231.0
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-ci.yml@v2.239.0
     with:
-      self_ref: v2.231.0
+      self_ref: v2.239.0
       # backendを持たないため、packages形式（frontendのみ）で実行する
       packages: '[{"dir":"frontend","build":true,"coverage_threshold":80}]'
       # テストの無いソースファイルが、カバレッジの集計から消えた場合に、失敗にする
@@ -44,5 +44,7 @@ jobs:
       e2e_coverage_metrics: "statements,lines"
       # 依存更新PRに、適用リスク・維持リスクの判定とSBOM（CycloneDX）を投稿する
       enable_dependency_risk_summary: true
+      # PRのマージ後に、待機中のイシューの拾い直し（Claudeの自動着手の連鎖）を起動する
+      post_merge_workflows: claude-repick.yml
     secrets:
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
