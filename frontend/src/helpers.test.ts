@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { GRADES } from "./data";
+import { GRADES, PRICE_FETCHED, SOURCE_NOTE } from "./data";
 import { EMPTY_CONDITIONS, evaluate } from "./filter";
-import { diffText, matchSummary, newPriceText, resolveMatch } from "./helpers";
+import { diffText, fieldSource, matchSummary, newPriceText, resolveMatch, type SourceField } from "./helpers";
 import { matchGrades } from "./matcher";
 
 describe("helpers", () => {
@@ -39,5 +39,35 @@ describe("helpers", () => {
     expect(second).toEqual({ id: candidates[1].grade.id, confidence: candidates[1].confidence });
     expect(resolveMatch([], null, "fallback")).toEqual({ id: "fallback", confidence: 1 });
     expect(resolveMatch(candidates, "not-in-candidates", "x")).toEqual({ id: "not-in-candidates", confidence: 1 });
+  });
+});
+
+describe("fieldSource", () => {
+  const official = GRADES.find((g) => g.source === "official" && g.torque !== null)!;
+  const sample = GRADES.find((g) => g.source === "sample")!;
+
+  it("公式の行は、転記した項目がofficialで、注記は資料の版。新車価格の注記は取得日になる", () => {
+    for (const f of ["power", "torque", "weight", "kmpl"] as const) expect(fieldSource(official, f), f).toEqual({ kind: "official", note: official.sourceNote });
+    expect(fieldSource(official, "newPrice")).toEqual({ kind: "official", note: `${PRICE_FETCHED}取得` });
+    const phv = GRADES.find((g) => g.battery !== null && g.evRange !== null)!;
+    for (const f of ["battery", "evRange"] as const) expect(fieldSource(phv, f), f).toEqual({ kind: "official", note: phv.sourceNote });
+  });
+
+  it("サンプルの行は、値のある項目がすべてsampleになる", () => {
+    for (const f of ["newPrice", "power", "weight", "kmpl", "cargo", "accel"] as const) expect(fieldSource(sample, f), f).toEqual({ kind: "sample", note: SOURCE_NOTE.sample });
+  });
+
+  it("値がnullの項目は、公式の行でもサンプルの行でもnoneになる", () => {
+    const fields: SourceField[] = ["newPrice", "cargo", "accel", "torque", "battery", "evRange"];
+    for (const base of [official, sample]) {
+      const g = { ...base, newPrice: null, cargo: null, accel: null, torque: null, battery: null, evRange: null };
+      for (const f of fields) expect(fieldSource(g, f), `${base.source} ${f}`).toEqual({ kind: "none", note: "" });
+    }
+  });
+
+  it("価格だけ公式の行は、新車価格だけがofficialで、ほかの項目はsampleになる", () => {
+    const g = { ...sample, priceSource: "official" as const };
+    expect(fieldSource(g, "newPrice")).toEqual({ kind: "official", note: `${PRICE_FETCHED}取得` });
+    for (const f of ["power", "weight", "kmpl", "cargo", "accel"] as const) expect(fieldSource(g, f).kind, f).toBe("sample");
   });
 });

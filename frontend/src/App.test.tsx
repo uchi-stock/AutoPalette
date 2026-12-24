@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
-import { GRADES } from "./data";
+import { GRADES, PRICE_FETCHED } from "./data";
 
 const setup = () => ({ user: userEvent.setup(), ...render(<App />) });
 const cards = () => screen.getAllByRole("listitem").filter((li) => li.classList.contains("card"));
@@ -115,6 +115,29 @@ describe("登録・比較・取込", () => {
     const table = screen.getByRole("table");
     expect(within(table).getByText("希望条件との合致")).toBeInTheDocument();
     expect(within(table).getAllByText("条件未設定")).toHaveLength(2);
+  });
+
+  it("比較表の9項目に、出どころが添えられる。公式の新車価格は取得日を持ち、値が無い項目には添えない", async () => {
+    const sample = GRADES.find((g) => g.source === "sample")!;
+    const official = GRADES.find((g) => g.model === "シエンタ")!;
+    localStorage.setItem("autopalette.listings", JSON.stringify([sample, official].map((g, i) => ({ id: `${i}`, gradeId: g.id, price: 200, mileage: 10000, year: 2023 }))));
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "比較" }));
+    for (const box of screen.getAllByRole("checkbox")) await user.click(box);
+    const cells = (name: string) => within(screen.getByText(name).closest("tr")!).getAllByRole("cell");
+    const texts = (name: string) => cells(name).map((c) => c.textContent);
+    expect(texts("最高出力")).toEqual([`${sample.power}ps 概算`, `${official.power}ps 公式`]);
+    expect(texts("車両重量")).toEqual([`${sample.weight}kg 概算`, `${official.weight}kg 公式`]);
+    expect(texts("燃費(WLTC)")).toEqual([`${sample.kmpl}km/L 概算`, `${official.kmpl}km/L 公式`]);
+    expect(texts("荷室")).toEqual([`${sample.cargo}L 概算`, "—"]);
+    expect(texts("0-100km/h")).toEqual([`${sample.accel}秒 概算`, "—"]);
+    expect(texts("最大トルク（エンジン）")).toEqual(["—", `${official.torque}N・m 公式`]);
+    expect(texts("駆動用電池（総電力量）")).toEqual(["—", "—"]);
+    expect(texts("EV航続距離（WLTC）")).toEqual(["—", "—"]);
+    expect(texts("定員")).toEqual([`${sample.seats}名`, `${official.seats}名`]);
+    const [samplePrice, officialPrice] = cells("新車価格");
+    expect(within(samplePrice).getByText("概算")).not.toHaveAttribute("title");
+    expect(within(officialPrice).getByText("公式").getAttribute("title")).toContain(PRICE_FETCHED);
   });
 
   it("CSVのサンプルを取り込むと、件数が出て登録に反映される", async () => {

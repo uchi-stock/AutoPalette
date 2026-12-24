@@ -1,4 +1,4 @@
-import { GRADES, type Grade } from "./data";
+import { GRADES, PRICE_FETCHED, SOURCE_NOTE, type Grade, type Source } from "./data";
 import type { evaluate } from "./filter";
 import type { matchGrades } from "./matcher";
 
@@ -9,6 +9,18 @@ export const gradeById = (id: string): Grade => GRADES.find((g) => g.id === id) 
 export function newPriceText(g: Grade): string {
   if (g.newPrice === null) return "—";
   return g.priceSource === "official" ? `${g.newPrice}万円` : `約${g.newPrice}万円`;
+}
+
+// 出どころを項目ごとに示す対象
+export type SourceField = "newPrice" | "power" | "torque" | "weight" | "kmpl" | "cargo" | "accel" | "battery" | "evRange";
+export interface FieldSource { kind: Source | "none"; note: string }
+
+// 項目ごとの値の出どころ。値がnullなら、行の種類によらずnone。新車価格だけは、行ではなくpriceSourceで決める
+export function fieldSource(g: Grade, field: SourceField): FieldSource {
+  if (g[field] === null) return { kind: "none", note: "" };
+  const kind = field === "newPrice" ? g.priceSource : g.source;
+  if (kind === "sample") return { kind, note: SOURCE_NOTE.sample };
+  return { kind, note: field === "newPrice" ? `${PRICE_FETCHED}取得` : (g.sourceNote ?? SOURCE_NOTE.official) };
 }
 
 // 「希望条件との合致」の表示。確かめられた項目だけで数え、不明な項目は別に示す
