@@ -1,7 +1,7 @@
 {
   "name": "autopalette",
   "private": true,
-  "version": "1.11.0",
+  "version": "1.12.0",
   "devDependencies": {
     "@commitlint/cli": "^21.0.0",
     "@commitlint/config-conventional": "^21.0.0",
