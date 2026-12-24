@@ -1,3 +1,10 @@
+# [1.11.0](https://github.com/uchi-stock/AutoPalette/compare/v1.10.0...v1.11.0) (2026-12-24)
+
+
+### Features
+
+* **compare:** 比較の表に、項目ごとの値の出どころ（公式・概算）を添える ([#121](https://github.com/uchi-stock/AutoPalette/issues/121)) ([21b4d6d](https://github.com/uchi-stock/AutoPalette/commit/21b4d6d3b80efe21aa249e14616e1a98edc0794a))
+
 # [1.10.0](https://github.com/uchi-stock/AutoPalette/compare/v1.9.0...v1.10.0) (2026-12-23)
 
 
