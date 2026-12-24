@@ -1,3 +1,10 @@
+# [1.12.0](https://github.com/uchi-stock/AutoPalette/compare/v1.11.0...v1.12.0) (2026-12-24)
+
+
+### Features
+
+* **ui:** 画面の下部とREADMEに他のアプリ一覧へのリンクを置く ([#124](https://github.com/uchi-stock/AutoPalette/issues/124)) ([9bd7e33](https://github.com/uchi-stock/AutoPalette/commit/9bd7e33833c3de9576f2bfb1ac796e596c598ea5)), closes [#123](https://github.com/uchi-stock/AutoPalette/issues/123)
+
 # [1.11.0](https://github.com/uchi-stock/AutoPalette/compare/v1.10.0...v1.11.0) (2026-12-24)
 
 
