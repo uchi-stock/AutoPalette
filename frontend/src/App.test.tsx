@@ -15,6 +15,17 @@ describe("App 全体", () => {
     expect(screen.getByText(/更新日時/)).toBeInTheDocument();
     expect(cards()).toHaveLength(GRADES.length);
   });
+
+  it("画面の下部に、ハブページを別タブで開くリンクが1つある", () => {
+    setup();
+    const links = screen.getAllByRole("link").filter((a) => a.getAttribute("href") === "https://bamiyanapp.github.io/dev-standards/");
+    expect(links).toHaveLength(1);
+    const [link] = links;
+    expect(link).toHaveTextContent("他のアプリもどうぞ");
+    expect(link.closest("footer")).toHaveTextContent(/更新日時/);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
+  });
 });
 
 describe("探す画面", () => {
