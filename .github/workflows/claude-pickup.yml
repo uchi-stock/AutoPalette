@@ -1,0 +1,23 @@
+name: Claude Pickup
+# ラベル「ready-for-auto」を付けると、Claudeが着手してPRを作る（開発共通の仕組み）
+on:
+  issues: # zizmor: ignore[dangerous-triggers] 着手してよい人は、共通版が絞る
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: write
+
+jobs:
+  pickup:
+    uses: bamiyanapp/dev-standards/.github/workflows/reusable-claude-pickup.yml@v2.239.0
+    with:
+      node_version: "24"
+      setup_command: npm ci --prefix frontend
+      check_tools: Bash(npm --prefix frontend run lint:*),Bash(npm --prefix frontend run test:*),Bash(npm --prefix frontend run build:*)
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
