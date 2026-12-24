@@ -61,11 +61,13 @@ test("登録→比較: 2台を登録して選ぶと比較表が出て、再読�
   await captureScreenshot(page, testInfo, `compare-${testInfo.project.name}`, "比較（2台）", { fullPage: false });
 });
 
-test("CSV取込: サンプルを取り込むと件数が出る", async ({ page }) => {
+test("CSV取込: サンプルを取り込むと件数が出る", async ({ page }, testInfo) => {
   await tab(page, "CSV取込").click();
   await page.getByRole("button", { name: "サンプルを入れる" }).click();
   await page.getByRole("button", { name: "取り込む" }).click();
   await expect(page.getByText(/件を取り込みました/)).toBeVisible();
+  // 縦に短いこの画面で、画面の下部（バージョン・他のアプリへのリンク）まで写す
+  await captureScreenshot(page, testInfo, `import-${testInfo.project.name}`, "CSV取込（画面の下部まで）", { fullPage: true });
 });
 
 test("アクセシビリティ: 4つの画面すべてで、axeの違反が無い", async ({ page }, testInfo) => {

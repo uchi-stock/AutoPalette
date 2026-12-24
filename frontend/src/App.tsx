@@ -37,6 +37,10 @@ export function App() {
       {tab === "import" && <ImportTab listings={listings} setListings={setListings} />}
       <footer className="small text-body-secondary text-center my-4">
         v{__APP_VERSION__} / 更新日時: {formatBuildTime(__APP_BUILD_TIME__)}
+        <div>
+          {/* 既定の青は、背景の上でコントラスト比4.5:1に届かないため、周りの文字色に合わせる */}
+          <a className="text-reset" href="https://bamiyanapp.github.io/dev-standards/" target="_blank" rel="noopener noreferrer">他のアプリもどうぞ</a>
+        </div>
       </footer>
     </main>
   );
