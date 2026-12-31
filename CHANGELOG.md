@@ -1,3 +1,11 @@
+## [1.12.2](https://github.com/uchi-stock/AutoPalette/compare/v1.12.1...v1.12.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** ESLintのメジャー更新を止め、失敗する更新PRを出さないようにする ([#145](https://github.com/uchi-stock/AutoPalette/issues/145)) ([fc754fa](https://github.com/uchi-stock/AutoPalette/commit/fc754fa1da346ddeb7fa27bd6694a5555a78c6f8))
+* 誤って含めたdev-standardsの参照を、mainと同じ版に戻す ([7538f4f](https://github.com/uchi-stock/AutoPalette/commit/7538f4f5801a76e27b01b196723da6bf2f296365))
+
 ## [1.12.1](https://github.com/uchi-stock/AutoPalette/compare/v1.12.0...v1.12.1) (2026-12-31)
 
 
