@@ -1,3 +1,10 @@
+## [1.12.1](https://github.com/uchi-stock/AutoPalette/compare/v1.12.0...v1.12.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @fontsource/m-plus-rounded-1c to v6 ([131bfcb](https://github.com/uchi-stock/AutoPalette/commit/131bfcb8ec1f93e1236e682802ccfcbc781e4054))
+
 # [1.12.0](https://github.com/uchi-stock/AutoPalette/compare/v1.11.0...v1.12.0) (2026-12-24)
 
 
