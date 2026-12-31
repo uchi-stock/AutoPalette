@@ -1,7 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>bamiyanapp/dev-standards"],
+  "extends": [
+    "github>bamiyanapp/dev-standards"
+  ],
   "git-submodules": {
     "enabled": true
-  }
+  },
+  "packageRules": [
+    {
+      "description": "eslint-plugin-jsx-a11yがESLint 10に未対応のため、ESLintのメジャー更新を止める。対応したら、この規則を外す",
+      "matchPackageNames": [
+        "eslint",
+        "@eslint/js"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
+  ]
 }
